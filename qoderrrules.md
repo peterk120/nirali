@@ -4,7 +4,7 @@
 
 ## QUALITY STANDARD: BlueStone + Nykaa + WedMeGood level
 
-### TECH RULES (NEVER deviate)
+### TECH RULES (NEVER deviate) yes
 
 - Next.js 14 App Router + TypeScript (strict) + Tailwind CSS
 
