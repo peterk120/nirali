@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
@@ -22,8 +22,8 @@ const navItems = [
   { name: 'Rings', href: '/jewellery/rings' },
   { name: 'Maang Tikka & Hair', href: '/jewellery/hair' },
   { name: 'Bridal Collection', href: '/jewellery/bridal' },
-  { name: 'New Arrivals', href: '/new-arrivals' },
-  { name: 'Sale 🔥', href: '/sale' },
+  { name: 'New Arrivals', href: '/jewellery?sort=newest' },
+  { name: 'Sale', href: '/jewellery?sort=price-low' },
 ];
 
 export default function Navbar() {
@@ -38,7 +38,7 @@ export default function Navbar() {
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const { isLoggedIn, user, logout } = useAuthStore();
   const { items: wishlistItems, fetchWishlist } = useWishlistStore();
-  const { items: cartItems, fetchCart } = useCartStore();
+  const { items: cartItems, fetchCart, openDrawer } = useCartStore();
   
   const pathname = usePathname();
   const isAdminPath = pathname?.startsWith('/admin');
@@ -132,19 +132,19 @@ export default function Navbar() {
   if (isAdminPath) return null;
 
   return (
-    <header className="w-full z-50 bg-white">
+    <header className="w-full z-50 bg-warm-alabaster">
       {/* ── ROW 1: Utility Bar (Desktop Only) ── */}
-      <div className="border-b border-teal-light py-2 px-6 md:px-12 bg-white hidden md:block">
-        <div className="max-w-7xl mx-auto flex justify-between items-center text-[11px] font-body text-gray-500 tracking-wider">
+      <div className="border-b border-gray-100 py-2 px-6 md:px-12 bg-brand-cream/60 hidden md:block">
+        <div className="max-w-7xl mx-auto flex justify-between items-center text-xs font-body text-gray-700">
           <div className="flex gap-6 items-center">
-            <a href="tel:9342661671" className="flex items-center gap-1.5 hover:text-brand-teal transition-colors"><Phone size={12} className="text-brand-rose-gold" /> +91 93426 61671</a>
-            <a href="https://share.google/MHAIIcO5uzrsAp2xv" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:text-brand-teal transition-colors">
-              <MapPin size={12} className="text-brand-rose-gold" /> Store Locator
+            <a href="tel:9342661671" className="flex items-center gap-1.5 hover:text-brand-teal font-medium transition-colors"><Phone size={13} className="text-brand-teal" /> +91 93426 61671</a>
+            <a href="https://share.google/MHAIIcO5uzrsAp2xv" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:text-brand-teal font-medium transition-colors">
+              <MapPin size={13} className="text-brand-teal" /> Store Locator
             </a>
           </div>
           <div className="flex gap-6 items-center">
-            <Link href={"/track-order" as any} className="flex items-center gap-1.5 hover:text-brand-teal transition-colors">
-              <Truck size={12} className="text-brand-rose-gold" /> Track Order
+            <Link href={"/orders" as any} className="flex items-center gap-1.5 hover:text-brand-teal font-medium transition-colors">
+              <Truck size={13} className="text-brand-teal" /> Track Order
             </Link>
             
             {/* Account Section */}
@@ -198,33 +198,38 @@ export default function Navbar() {
             ) : (
               <Link 
                 href={"/login" as any} 
-                className="bg-brand-teal text-white px-5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest hover:bg-brand-dark hover:shadow-lg transition-all active:scale-95"
+                className="bg-brand-teal text-white px-5 py-2 rounded-full text-xs font-semibold tracking-wide hover:bg-brand-teal-dark hover:shadow-md transition-all active:scale-95"
               >
                 Sign In
               </Link>
             )}
 
-            <Link href={"/wishlist" as any} className="flex items-center gap-1.5 hover:text-brand-teal transition-colors border-l border-gray-200 pl-6">
-              <Heart size={13} className={wishlistItems.length > 0 ? "fill-brand-rose-gold text-brand-rose-gold" : "text-brand-rose-gold"} />
+            <Link href={"/wishlist" as any} className="flex items-center gap-1.5 font-medium text-gray-700 hover:text-brand-teal transition-colors border-l border-gray-200 pl-6">
+              <Heart size={14} className={wishlistItems.length > 0 ? "fill-brand-rose-gold text-brand-rose-gold" : "text-brand-rose-deep"} />
               Wishlist ({wishlistItems.length})
             </Link>
-            <Link href={"/cart" as any} className="flex items-center gap-1.5 hover:text-brand-teal transition-colors">
+            <button
+              type="button"
+              onClick={openDrawer}
+              className="flex items-center gap-1.5 font-medium text-gray-700 hover:text-brand-teal transition-colors"
+              aria-label="Open shopping bag"
+            >
               <div className="relative">
-                <ShoppingBag size={13} className="text-brand-teal" />
+                <ShoppingBag size={14} className="text-brand-teal" />
                 {cartItems.length > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 bg-brand-rose-gold text-white text-[8px] w-3 h-3 rounded-full flex items-center justify-center">
+                  <span className="absolute -top-1.5 -right-2 bg-brand-rose-deep text-white text-[10px] font-bold min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center">
                     {cartItems.length}
                   </span>
                 )}
               </div>
               Cart
-            </Link>
+            </button>
           </div>
         </div>
       </div>
 
-      {/* ── ROW 2: Logo & Search (Sticky on scroll) ── */}
-      <div className={`py-3 md:py-4 px-4 md:px-12 transition-all duration-300 ${scrolled ? 'fixed top-0 left-0 right-0 bg-white shadow-md' : 'relative border-b border-teal-light'}`}>
+      {/* ── ROW 2: Logo & Search (Sticky Frosted Minimal Header on scroll) ── */}
+      <div className={`px-4 md:px-12 transition-colors duration-300 ${scrolled ? 'fixed top-0 left-0 right-0 py-2.5 bg-[#FAF9F6]/95 backdrop-blur-sm border-b border-silver-border z-50' : 'relative py-3.5 md:py-4 bg-warm-alabaster border-b border-silver-border'}`}>
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4 md:gap-16">
           
           {/* Mobile Menu Trigger */}
@@ -241,8 +246,8 @@ export default function Navbar() {
               <span className="-rotate-45 text-lg md:text-xl font-heading leading-none">N</span>
             </div>
             <div className="flex flex-col">
-              <span className="font-heading text-xl md:text-2xl leading-none tracking-tight text-brand-dark">Niralisai</span>
-              <span className="text-[9px] md:text-[10px] uppercase tracking-[0.3em] text-brand-rose-gold font-bold">Premium Jewels</span>
+              <span className="font-heading text-xl md:text-2xl font-semibold leading-none tracking-tight text-brand-dark">Niralisai</span>
+              <span className="text-[11px] uppercase tracking-[0.18em] text-brand-rose-deep font-semibold mt-0.5">Premium Jewels</span>
             </div>
           </Link>
 
@@ -255,10 +260,13 @@ export default function Navbar() {
                 placeholder="Search treasures (e.g. 'Bangles', 'Kundan')..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                onFocus={() => searchQuery.length >= 2 && setShowSuggestions(true)}
-                className="w-full bg-teal-light/50 border border-teal-light rounded-full py-2.5 px-6 pl-12 text-[13px] font-body focus:bg-white focus:ring-2 focus:ring-brand-teal/20 transition-all outline-none"
+                onFocus={() => window.dispatchEvent(new CustomEvent('open-search-spotlight'))}
+                className="w-full bg-teal-light/50 border border-silver-border rounded-full py-2.5 px-6 pl-12 pr-16 text-[13px] font-body focus:bg-white focus:ring-2 focus:ring-brand-teal/20 transition-colors outline-none"
               />
-              <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-brand-teal opacity-60" size={16} />
+              <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-brand-teal opacity-70" size={16} />
+              <span className="hidden xl:inline-block absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-gray-500 border border-silver-border bg-warm-alabaster px-1.5 py-0.5 rounded pointer-events-none">
+                ⌘K
+              </span>
               {searchQuery && (
                 <button 
                   type="button" 
@@ -339,19 +347,25 @@ export default function Navbar() {
           {/* Mobile Right Icons */}
           <div className="flex items-center gap-3 md:hidden">
             <button 
-              onClick={() => setIsMobileSearchOpen(!isMobileSearchOpen)}
+              onClick={() => window.dispatchEvent(new CustomEvent('open-search-spotlight'))}
+              aria-label="Open search"
               className="text-brand-teal p-1"
             >
               <Search size={22} />
             </button>
-            <Link href={"/cart" as any} className="text-brand-teal relative">
+            <button
+              type="button"
+              onClick={openDrawer}
+              aria-label="Open shopping bag"
+              className="text-brand-teal relative p-1"
+            >
               <ShoppingBag size={22} />
               {cartItems.length > 0 && (
-                <span className="absolute -top-1 -right-1 bg-brand-rose-gold text-white text-[8px] w-3.5 h-3.5 rounded-full flex items-center justify-center font-bold">
+                <span className="absolute -top-1 -right-1 bg-brand-rose-deep text-white text-[8px] w-3.5 h-3.5 rounded-full flex items-center justify-center font-bold">
                   {cartItems.length}
                 </span>
               )}
-            </Link>
+            </button>
           </div>
 
         </div>
@@ -389,8 +403,8 @@ export default function Navbar() {
       </div>
 
       {/* ── ROW 3: Mega Menu Bar (Desktop Only) ── */}
-      <nav className="hidden md:block py-1 bg-white border-b border-teal-medium">
-        <div className="max-w-7xl mx-auto flex justify-center items-center gap-10">
+      <nav className="hidden md:block py-1.5 bg-warm-alabaster border-b border-silver-border">
+        <div className="max-w-7xl mx-auto px-6 flex justify-center items-center gap-7 lg:gap-9">
           {navItems.map((item) => (
             <div 
               key={item.name} 
@@ -400,10 +414,10 @@ export default function Navbar() {
             >
               <Link 
                 href={item.href as any}
-                className="font-body text-[12px] tracking-[0.05em] uppercase text-gray-700 hover:text-brand-teal transition-colors font-medium relative py-1"
+                className="font-body text-[12px] tracking-[0.08em] uppercase text-brand-dark hover:text-brand-teal transition-colors font-semibold relative py-1 whitespace-nowrap"
               >
                 {item.name}
-                <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-brand-rose-gold transition-all duration-300 group-hover:w-full" />
+                <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-brand-rose-gold transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:w-full" />
               </Link>
 
               <AnimatePresence>
@@ -413,42 +427,42 @@ export default function Navbar() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 5 }}
                     style={menuStyle}
-                    className="absolute top-full w-[900px] bg-white shadow-luxury border-t-[3px] border-brand-teal p-10 z-[60]"
+                    className="absolute top-full w-[900px] bg-white shadow-luxury border border-gray-100 border-t-[3px] border-t-brand-teal rounded-b-2xl p-10 z-[60]"
                   >
-                  <div className="grid grid-cols-4 gap-12">
+                  <div className="grid grid-cols-4 gap-10">
                     <div>
-                      <h4 className="text-[11px] uppercase tracking-[0.2em] text-brand-rose-gold font-bold mb-6">Shop by Type</h4>
-                      <ul className="flex flex-col gap-3 font-body text-[13px] text-gray-600">
-                        <li><Link href="#" className="hover:text-brand-teal hover:pl-2 transition-all">Jhumkas</Link></li>
-                        <li><Link href="#" className="hover:text-brand-teal hover:pl-2 transition-all">Studs</Link></li>
-                        <li><Link href="#" className="hover:text-brand-teal hover:pl-2 transition-all">Chandbalis</Link></li>
-                        <li><Link href="#" className="hover:text-brand-teal hover:pl-2 transition-all">Hoops</Link></li>
+                      <h4 className="text-xs uppercase tracking-wider text-brand-rose-deep font-bold mb-5">Shop by Type</h4>
+                      <ul className="flex flex-col gap-3 font-body text-sm text-gray-700">
+                        <li><Link href={"/jewellery/earrings" as any} className="hover:text-brand-teal hover:pl-1.5 transition-all">Jhumkas</Link></li>
+                        <li><Link href={"/jewellery/earrings" as any} className="hover:text-brand-teal hover:pl-1.5 transition-all">Studs</Link></li>
+                        <li><Link href={"/jewellery/earrings" as any} className="hover:text-brand-teal hover:pl-1.5 transition-all">Chandbalis</Link></li>
+                        <li><Link href={"/jewellery/bangles" as any} className="hover:text-brand-teal hover:pl-1.5 transition-all">Bangles</Link></li>
                       </ul>
                     </div>
                     <div>
-                      <h4 className="text-[11px] uppercase tracking-[0.2em] text-brand-rose-gold font-bold mb-6">Shop by Style</h4>
-                      <ul className="flex flex-col gap-3 font-body text-[13px] text-gray-600">
-                        <li><Link href="#" className="hover:text-brand-teal hover:pl-2 transition-all">Traditional</Link></li>
-                        <li><Link href="#" className="hover:text-brand-teal hover:pl-2 transition-all">Contemporary</Link></li>
-                        <li><Link href="#" className="hover:text-brand-teal hover:pl-2 transition-all">Bridal Look</Link></li>
+                      <h4 className="text-xs uppercase tracking-wider text-brand-rose-deep font-bold mb-5">Shop by Style</h4>
+                      <ul className="flex flex-col gap-3 font-body text-sm text-gray-700">
+                        <li><Link href={"/jewellery" as any} className="hover:text-brand-teal hover:pl-1.5 transition-all">Traditional</Link></li>
+                        <li><Link href={"/jewellery" as any} className="hover:text-brand-teal hover:pl-1.5 transition-all">Contemporary</Link></li>
+                        <li><Link href={"/jewellery/bridal" as any} className="hover:text-brand-teal hover:pl-1.5 transition-all">Bridal Look</Link></li>
                       </ul>
                     </div>
                     <div>
-                      <h4 className="text-[11px] uppercase tracking-[0.2em] text-brand-rose-gold font-bold mb-6">Explore</h4>
-                      <ul className="flex flex-col gap-3 font-body text-[13px] text-gray-600">
-                       <li><Link href={"/new-arrivals" as any} className="hover:text-brand-teal hover:pl-2 transition-all">New Arrivals</Link></li>
-                        <li><Link href={"/sale" as any} className="hover:text-brand-teal hover:pl-2 transition-all">Best Deals</Link></li>
+                      <h4 className="text-xs uppercase tracking-wider text-brand-rose-deep font-bold mb-5">Explore</h4>
+                      <ul className="flex flex-col gap-3 font-body text-sm text-gray-700">
+                       <li><Link href={"/jewellery?sort=newest" as any} className="hover:text-brand-teal hover:pl-1.5 transition-all">New Arrivals</Link></li>
+                        <li><Link href={"/jewellery?sort=price-low" as any} className="hover:text-brand-teal hover:pl-1.5 transition-all">Best Deals</Link></li>
                       </ul>
                     </div>
-                    <div className="bg-teal-light p-6 rounded-lg flex flex-col justify-end min-h-[180px] relative">
+                    <div className="bg-teal-light p-6 rounded-xl flex flex-col justify-end min-h-[180px] relative border border-teal-medium">
                        <div>
-                         <div className="font-heading text-3xl mb-2">Niralisai Jewels</div>
-                         <p className="text-[11px] uppercase tracking-[0.3em] text-brand-rose-gold font-medium">
+                         <div className="font-heading text-2xl font-semibold text-brand-dark mb-1">Niralisai Jewels</div>
+                         <p className="text-xs uppercase tracking-wider text-brand-rose-deep font-semibold mb-3">
                            Premium Indian Jewellery
                          </p>
                        </div>
-                       <h5 className="font-heading text-xl text-brand-teal mb-4 italic">The Festive Edit</h5>
-                       <Link href={"/festive" as any} className="text-[10px] uppercase tracking-widest font-bold text-brand-dark hover:text-brand-teal transition-colors">Explore</Link>
+                       <h5 className="font-heading text-lg text-brand-teal font-medium mb-3 italic">The Festive Edit</h5>
+                       <Link href={"/jewellery/bridal" as any} className="text-xs uppercase tracking-wider font-bold text-brand-dark hover:text-brand-teal transition-colors flex items-center gap-1">Explore <ArrowRight size={12} /></Link>
                     </div>
                   </div>
                   </motion.div>

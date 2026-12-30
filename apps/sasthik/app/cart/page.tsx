@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -53,11 +53,11 @@ export default function CartPage() {
   }
 
   return (
-    <div className="bg-white min-h-screen pb-24">
-      <div className="bg-teal-light/20 py-12 border-b border-teal-light">
+    <div className="bg-warm-alabaster min-h-screen pb-24">
+      <div className="bg-brand-cream py-12 border-b border-silver-border">
          <div className="container mx-auto px-6">
-            <h1 className="font-heading text-5xl text-brand-dark italic mb-2">My Shopping Bag</h1>
-            <p className="text-[12px] text-brand-rose-gold font-bold tracking-widest uppercase">You have {cartItems.length} items in your bag</p>
+            <h1 className="font-heading text-4xl md:text-5xl font-semibold text-brand-dark mb-2">My Shopping Bag</h1>
+            <p className="text-xs text-brand-rose-deep font-semibold tracking-[0.08em] uppercase tabular-nums">You have {cartItems.length} items in your bag</p>
          </div>
       </div>
 
@@ -138,29 +138,29 @@ export default function CartPage() {
             <div className="bg-white border-2 border-brand-teal rounded-3xl p-8 sticky top-24 shadow-luxury">
               <h3 className="font-heading text-2xl text-brand-dark mb-8 border-b border-teal-light pb-4">Order Summary</h3>
               
-              <div className="flex flex-col gap-5 mb-8">
-                <div className="flex justify-between text-sm font-body text-gray-500">
+              <div className="flex flex-col gap-5 mb-8 tabular-nums">
+                <div className="flex justify-between text-sm font-body text-gray-600">
                   <span>Bag Subtotal</span>
                   <span>₹{subtotal.toLocaleString()}</span>
                 </div>
-                <div className="flex justify-between text-sm font-body text-brand-rose-gold font-bold">
-                  <span>Sashti Member Discount (10%)</span>
+                <div className="flex justify-between text-sm font-body text-brand-rose-deep font-semibold">
+                  <span>Member Privilege (10%)</span>
                   <span>- ₹{discount.toLocaleString()}</span>
                 </div>
-                <div className="flex justify-between text-sm font-body text-gray-500">
-                  <span>Shipping & Handling</span>
-                  <span className={shipping === 0 ? "text-green-600 font-bold uppercase text-[10px]" : ""}>
-                    {shipping === 0 ? "FREE" : `₹${shipping.toLocaleString()}`}
+                <div className="flex justify-between text-sm font-body text-gray-600">
+                  <span>Insured Delivery</span>
+                  <span className={shipping === 0 ? "text-emerald-700 font-semibold uppercase text-xs tracking-[0.08em]" : ""}>
+                    {shipping === 0 ? "COMPLIMENTARY" : `₹${shipping.toLocaleString()}`}
                   </span>
                 </div>
               </div>
 
-              <div className="border-t border-teal-light pt-6 mb-10">
+              <div className="border-t border-silver-border pt-6 mb-10 tabular-nums">
                 <div className="flex justify-between items-end">
-                  <span className="font-heading text-xl text-brand-dark">Grand Total</span>
+                  <span className="font-heading text-2xl font-semibold text-brand-dark">Grand Total</span>
                   <div className="text-right">
-                    <div className="text-3xl font-bold text-brand-teal italic leading-none">₹{total.toLocaleString()}</div>
-                    <p className="text-[9px] text-gray-400 font-body uppercase mt-2 tracking-widest">(Inclusive of all taxes)</p>
+                    <div className="text-3xl font-semibold text-brand-dark leading-none">₹{total.toLocaleString()}</div>
+                    <p className="text-[11px] text-gray-600 font-body uppercase mt-2 tracking-[0.08em]">(Inclusive of all taxes)</p>
                   </div>
                 </div>
               </div>

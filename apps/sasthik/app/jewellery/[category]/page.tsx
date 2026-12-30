@@ -16,7 +16,13 @@ const filters = [
 export default function CategoryPage({ params }: { params: { category: string } }) {
   const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeFilters, setActiveFilters] = useState<string[]>([]);
+  const [sortBy, setSortBy] = useState<'newest' | 'price-low' | 'price-high'>('newest');
+  const [selectedFilters, setSelectedFilters] = useState<Record<string, string[]>>({
+    Price: [],
+    Material: [],
+    Style: [],
+    Plating: [],
+  });
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   useEffect(() => {
@@ -39,12 +45,47 @@ export default function CategoryPage({ params }: { params: { category: string } 
 
   const categoryName = params.category.charAt(0).toUpperCase() + params.category.slice(1);
 
+  const toggleFilter = (group: string, option: string) => {
+    setSelectedFilters((prev) => {
+      const current = prev[group] || [];
+      return {
+        ...prev,
+        [group]: current.includes(option) ? current.filter((i) => i !== option) : [...current, option],
+      };
+    });
+  };
+
+  const filteredProducts = products
+    .filter((p) => {
+      if (selectedFilters.Price.length > 0) {
+        const price = Number(p.price || 0);
+        const ok = selectedFilters.Price.some((r) => {
+          if (r === 'Under ₹500') return price < 500;
+          if (r === '₹500 - ₹1000') return price >= 500 && price <= 1000;
+          if (r === '₹1000 - ₹2000') return price > 1000 && price <= 2000;
+          if (r === 'Over ₹2000') return price > 2000;
+          return true;
+        });
+        if (!ok) return false;
+      }
+      if (selectedFilters.Material.length > 0) {
+        const text = `${p.material || ''} ${p.name || ''} ${p.description || ''}`.toLowerCase();
+        if (!selectedFilters.Material.some((m) => text.includes(m.split(' ')[0].toLowerCase()))) return false;
+      }
+      return true;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'price-low') return (a.price || 0) - (b.price || 0);
+      if (sortBy === 'price-high') return (b.price || 0) - (a.price || 0);
+      return 0;
+    });
+
   return (
-    <div className="bg-white min-h-screen">
-      {/* Breadcrumbs Placeholder */}
-      <div className="bg-teal-light/30 border-b border-teal-light py-4">
-        <div className="container mx-auto px-6 text-[11px] font-body text-gray-500 tracking-widest uppercase flex gap-2">
-          <span>Home</span> / <span>Jewellery</span> / <span className="text-brand-teal font-bold">{categoryName}</span>
+    <div className="bg-warm-alabaster min-h-screen">
+      {/* Breadcrumbs */}
+      <div className="bg-brand-cream border-b border-gray-100 py-4">
+        <div className="container mx-auto px-6 text-xs font-body text-gray-600 tracking-wider uppercase flex gap-2">
+          <span>Home</span> / <span>Jewellery</span> / <span className="text-brand-teal-dark font-semibold">{categoryName}</span>
         </div>
       </div>
 
@@ -53,16 +94,21 @@ export default function CategoryPage({ params }: { params: { category: string } 
           
           {/* Sidebar Filters (Desktop) */}
           <aside className="hidden md:block w-64 shrink-0">
-            <h2 className="font-heading text-2xl text-brand-dark mb-8 border-b border-teal-light pb-4">Filters</h2>
+            <h2 className="font-heading text-2xl font-semibold text-brand-dark mb-8 border-b border-gray-200 pb-4">Filters</h2>
             <div className="flex flex-col gap-8">
               {filters.map((filter) => (
                 <div key={filter.name}>
-                  <h4 className="text-[11px] uppercase tracking-[0.2em] text-brand-rose-gold font-bold mb-4">{filter.name}</h4>
+                  <h4 className="text-xs uppercase tracking-wider text-brand-rose-deep font-bold mb-4">{filter.name}</h4>
                   <div className="flex flex-col gap-3">
                     {filter.options.map((opt) => (
                       <label key={opt} className="flex items-center gap-3 cursor-pointer group">
-                        <input type="checkbox" className="w-4 h-4 rounded border-teal-light text-brand-teal focus:ring-brand-teal" />
-                        <span className="text-[13px] text-gray-600 group-hover:text-brand-teal transition-colors font-body">{opt}</span>
+                        <input
+                          type="checkbox"
+                          checked={selectedFilters[filter.name]?.includes(opt) || false}
+                          onChange={() => toggleFilter(filter.name, opt)}
+                          className="w-4 h-4 rounded border-gray-300 text-brand-teal focus:ring-brand-teal accent-brand-teal"
+                        />
+                        <span className="text-sm text-gray-700 group-hover:text-brand-teal transition-colors font-body">{opt}</span>
                       </label>
                     ))}
                   </div>
@@ -73,21 +119,31 @@ export default function CategoryPage({ params }: { params: { category: string } 
 
           {/* Main Content */}
           <main className="flex-grow">
-            <div className="flex justify-between items-end mb-10 pb-6 border-b border-teal-light">
+            <div className="flex justify-between items-end mb-10 pb-6 border-b border-gray-200">
               <div>
-                <h1 className="font-heading text-4xl md:text-5xl text-brand-dark mb-2">{categoryName}</h1>
-                <p className="text-[12px] text-gray-400 font-body tracking-wider uppercase">{products.length} Results found</p>
+                <h1 className="font-heading text-4xl md:text-5xl font-semibold text-brand-dark mb-2">{categoryName}</h1>
+                <p className="text-xs md:text-sm text-gray-600 font-body">{filteredProducts.length} Results found</p>
               </div>
               <div className="flex items-center gap-4">
                 <button 
                   onClick={() => setMobileFiltersOpen(true)}
-                  className="md:hidden flex items-center gap-2 bg-teal-light text-brand-teal px-4 py-2 rounded text-xs font-bold"
+                  className="md:hidden flex items-center gap-2 bg-teal-light text-brand-teal-dark px-4 py-2 rounded-lg text-xs font-semibold border border-teal-medium"
                 >
                   <SlidersHorizontal size={14} /> Filters
                 </button>
-                <div className="flex items-center gap-2 border-b border-teal-light pb-1 cursor-pointer">
-                  <span className="text-[11px] uppercase tracking-widest text-gray-400 font-bold">Sort By:</span>
-                  <span className="text-[11px] uppercase tracking-widest text-brand-teal font-bold flex items-center gap-1">New Arrivals <ChevronDown size={12} /></span>
+                <div className="relative flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-2 bg-white">
+                  <span className="text-xs text-gray-600 font-medium">Sort:</span>
+                  <select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as 'newest' | 'price-low' | 'price-high')}
+                    aria-label="Sort products"
+                    className="text-xs font-semibold text-brand-teal-dark bg-transparent focus:outline-none cursor-pointer pr-4 appearance-none"
+                  >
+                    <option value="newest">New Arrivals</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                  </select>
+                  <ChevronDown size={14} className="text-brand-teal pointer-events-none -ml-3" />
                 </div>
               </div>
             </div>
@@ -97,13 +153,13 @@ export default function CategoryPage({ params }: { params: { category: string } 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 animate-pulse">
                 {[...Array(6)].map((_, i) => <div key={i} className="h-80 bg-teal-light rounded-xl" />)}
               </div>
-            ) : products.length === 0 ? (
-              <div className="text-center py-20 bg-teal-light/20 rounded-3xl border border-dashed border-teal-light">
-                <p className="font-body text-gray-500 uppercase tracking-widest text-xs">No products found in this category.</p>
+            ) : filteredProducts.length === 0 ? (
+              <div className="text-center py-20 bg-brand-cream rounded-3xl border border-dashed border-gray-300">
+                <p className="font-body text-gray-700 text-sm">No products found in this category.</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                {products.map((p) => (
+                {filteredProducts.map((p) => (
                   <ProductCard key={p.id || p._id} {...p} id={p.id || p._id} />
                 ))}
               </div>

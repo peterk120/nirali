@@ -37,7 +37,7 @@ export default function AnnouncementBar() {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: -20, opacity: 0 }}
             transition={{ duration: 0.5, ease: "easeInOut" }}
-            className="font-body text-[13px] tracking-wide text-center"
+            className="font-body text-xs md:text-[13px] font-medium tracking-wide text-center text-white"
           >
             {messages[index]}
           </motion.p>
@@ -46,8 +46,8 @@ export default function AnnouncementBar() {
       
       <button 
         onClick={() => setIsVisible(false)}
-        className="absolute right-4 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-60 hover:opacity-100 transition-opacity"
-        aria-label="Close"
+        className="absolute right-4 top-1/2 -translate-y-1/2 text-white/75 hover:text-white transition-colors"
+        aria-label="Close announcement"
       >
         <X size={14} />
       </button>

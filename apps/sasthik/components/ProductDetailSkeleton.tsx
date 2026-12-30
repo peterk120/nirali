@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 
 export default function ProductDetailSkeleton() {
   return (
-    <div className="bg-white min-h-screen pb-24 border-t border-teal-light">
+    <div className="bg-warm-alabaster min-h-screen pb-24 border-t border-champagne-border">
       {/* Breadcrumbs Skeleton */}
       <div className="container mx-auto px-6 py-6 flex gap-2">
         <div className="w-12 h-3 bg-gray-100 rounded" />

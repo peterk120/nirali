@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { cormorantGaramond, dmSans } from '@/lib/fonts';
+import { cormorantGaramond, montserrat } from '@/lib/fonts';
 import './globals.css';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
@@ -7,14 +7,34 @@ import WhatsAppButton from '../components/WhatsAppButton';
 import AnnouncementBar from '../components/AnnouncementBar';
 import BackToTop from '../components/BackToTop';
 import Providers from '../components/Providers';
+import PageTransition from '../components/PageTransition';
 
 export const metadata: Metadata = {
   title: {
-    default: 'Sashti Sparkle | Premium Imitation Jewellery',
-    template: '%s | Sashti Sparkle'
+    default: 'Niralisai Jewels | Artisanal Indian & Bridal Jewellery',
+    template: '%s | Niralisai Jewels'
   },
-  description: 'Look Royal. Pay Less. Premium imitation & costume jewellery for every occasion. Tarnish-resistant, nickel-free, and skin-friendly.',
-  keywords: ['imitation jewellery', 'costume jewellery', 'fashion jewellery', 'bridal jewellery', 'kundan', 'oxidised', 'temple jewellery', 'sashti sparkle'],
+  description: 'Heirloom-grade temple, kundan, and modern minimal jewellery. Micro-gold plated, nickel-free, and packaged in signature velvet keepsake boxes.',
+  keywords: ['indian jewellery', 'temple jewellery', 'bridal jewellery', 'kundan', 'niralisai jewels', 'imitation jewellery'],
+  openGraph: {
+    title: 'Niralisai Jewels | Artisanal Indian & Bridal Jewellery',
+    description: 'Heirloom-grade temple, kundan, and modern minimal jewellery with 1-micron micro-gold plating.',
+    type: 'website',
+    images: [
+      {
+        url: '/img/Complete_Bridal_Sets.jpeg',
+        width: 1200,
+        height: 630,
+        alt: 'Niralisai Jewels Bridal Collection',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Niralisai Jewels | Artisanal Indian & Bridal Jewellery',
+    description: 'Heirloom-grade temple, kundan, and modern minimal jewellery.',
+    images: ['/img/Complete_Bridal_Sets.jpeg'],
+  },
 };
 
 export default function RootLayout({
@@ -23,13 +43,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${cormorantGaramond.variable} ${dmSans.variable} scroll-smooth`} suppressHydrationWarning>
-      <body className="font-body bg-white text-brand-dark min-h-screen flex flex-col">
+    <html lang="en" className={`${cormorantGaramond.variable} ${montserrat.variable}`} suppressHydrationWarning>
+      <body className="font-body bg-warm-alabaster text-brand-dark antialiased min-h-screen flex flex-col">
         <Providers>
           <AnnouncementBar />
           <Navbar />
           <main className="flex-grow">
-            {children}
+            <PageTransition>{children}</PageTransition>
           </main>
           <Footer />
           <WhatsAppButton />

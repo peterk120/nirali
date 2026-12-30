@@ -32,21 +32,21 @@ export default function SubscriptionForm() {
   };
 
   return (
-    <div className="w-full max-w-lg flex flex-col sm:flex-row gap-4">
-      <div className="flex-grow flex items-center bg-white/10 backdrop-blur-md rounded-lg px-6 py-4 border border-white/20">
-        <Mail size={18} className="text-white/60 mr-3" />
+    <div className="w-full max-w-lg flex flex-col sm:flex-row gap-3">
+      <div className="flex-grow flex items-center bg-white rounded-full px-5 py-3.5 shadow-sm">
+        <Mail size={18} className="text-brand-teal mr-3 shrink-0" />
         <input 
           type="email" 
-          placeholder="Email Address"
+          placeholder="Enter your email address"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="bg-transparent border-none text-white placeholder:text-white/60 focus:ring-0 w-full text-sm font-body"
+          className="bg-transparent border-none text-brand-dark placeholder:text-gray-500 focus:outline-none focus:ring-0 w-full text-sm font-body"
         />
       </div>
       <button 
         onClick={handleSubscribe}
         disabled={isSubscribing}
-        className="bg-white text-brand-teal px-10 py-4 font-body text-[11px] tracking-widest uppercase font-bold hover:bg-brand-rose-gold hover:text-white transition-all shadow-lg disabled:opacity-50"
+        className="bg-brand-dark text-white px-8 py-3.5 rounded-full font-body text-xs sm:text-sm tracking-wider uppercase font-semibold hover:bg-brand-rose-deep transition-all shadow-lg disabled:opacity-50 whitespace-nowrap"
       >
         {isSubscribing ? 'Subscribing...' : 'Subscribe'}
       </button>

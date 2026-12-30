@@ -4,113 +4,248 @@ import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Sparkles, ShieldCheck, Star } from 'lucide-react';
+
+const SILK_EASE = [0.22, 1, 0.36, 1] as const;
 
 interface HeroSlide {
-  title: string;
+  badge: string;
+  headlineStart: string;
+  headlineAccent: string;
+  headlineEnd: string;
   subtitle: string;
-  color: string;
-  image: string;
-  mobileImage?: string;
-  buttonText: string;
-  buttonLink: string;
+  primaryCta: string;
+  primaryHref: string;
+  secondaryCta: string;
+  secondaryHref: string;
+  mainImage: string;
+  accentImage: string;
+  priceTag: string;
+  collectionLabel: string;
 }
 
 const heroSlides: HeroSlide[] = [
-  { title: "", subtitle: "", color: "bg-brand-teal/5", image: "/img/banner 1.webp", mobileImage: "/img/banner 1 mob.webp", buttonText: "Shop Temple Jewelry", buttonLink: "/jewellery" },
-  { title: "", subtitle: "", color: "bg-brand-rose-gold/5", image: "/img/banner 2.webp", mobileImage: "/img/banner 2 mob.webp", buttonText: "Explore Collection", buttonLink: "/jewellery" },
-  { title: "", subtitle: "", color: "bg-brand-dark/5", image: "/img/banner 3.webp", mobileImage: "/img/banner 3 mob.webp", buttonText: "Shop New Arrivals", buttonLink: "/jewellery" },
+  {
+    badge: 'The Royal Heritage Edit',
+    headlineStart: 'Timeless',
+    headlineAccent: 'Artisanal',
+    headlineEnd: 'Indian Jewellery',
+    subtitle:
+      'Handcrafted temple, kundan, and modern minimal pieces with tarnish-resistant micro-gold plating — crafted for every celebration.',
+    primaryCta: 'Shop Collection',
+    primaryHref: '/jewellery',
+    secondaryCta: 'Bridal Sets',
+    secondaryHref: '/jewellery/bridal',
+    mainImage: '/img/HERITAGE.jpg',
+    accentImage: '/img/Complete_Bridal_Sets.jpeg',
+    priceTag: 'Starting ₹499',
+    collectionLabel: 'Heritage Temple Edit',
+  },
+  {
+    badge: 'Modern Muse • Daily Luxury',
+    headlineStart: 'Effortless',
+    headlineAccent: 'Everyday',
+    headlineEnd: 'Sparkle',
+    subtitle:
+      'Featherlight, skin-friendly, nickel-free designs that elevate your workwear, brunch, and evening looks without compromise.',
+    primaryCta: 'Explore Minimal',
+    primaryHref: '/jewellery',
+    secondaryCta: 'New Arrivals',
+    secondaryHref: '/jewellery?sort=newest',
+    mainImage: '/img/MINIMAL.jpg',
+    accentImage: '/logo/earing.jpg',
+    priceTag: '100% Skin-Safe',
+    collectionLabel: 'Modern Minimal Edit',
+  },
+  {
+    badge: 'Wedding & Festive Studio',
+    headlineStart: 'Curated',
+    headlineAccent: 'Bridal',
+    headlineEnd: 'Grandeur',
+    subtitle:
+      'Complete coordinated bridal boxes featuring chokers, jhumkas, maang tikka, and bangles — look royal while paying less.',
+    primaryCta: 'Explore Bridal',
+    primaryHref: '/jewellery/bridal',
+    secondaryCta: 'View Necklaces',
+    secondaryHref: '/jewellery/necklaces',
+    mainImage: '/img/Complete_Bridal_Sets.jpeg',
+    accentImage: '/img/HERITAGE.jpg',
+    priceTag: 'Sets From ₹1,499',
+    collectionLabel: 'Royal Bridal Box',
+  },
 ];
 
 export default function HeroCarousel() {
   const [currentHero, setCurrentHero] = useState(0);
-  const [imageLoaded, setImageLoaded] = useState(false);
 
   useEffect(() => {
-    // Reset image loaded on slide change
-    setImageLoaded(false);
     const timer = setInterval(() => {
       setCurrentHero((prev) => (prev + 1) % heroSlides.length);
-    }, 5000);
+    }, 6500);
     return () => clearInterval(timer);
   }, [currentHero]);
 
+  const slide = heroSlides[currentHero];
+  const progressPercent = ((currentHero + 1) / heroSlides.length) * 100;
+
+  const goPrev = () => setCurrentHero((prev) => (prev - 1 + heroSlides.length) % heroSlides.length);
+  const goNext = () => setCurrentHero((prev) => (prev + 1) % heroSlides.length);
+
   return (
-    <section className="relative w-full h-[80vh] h-[80dvh] md:h-[75vh] md:min-h-[500px] md:max-h-[700px] overflow-hidden bg-brand-dark">
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={currentHero}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 1.2, ease: "easeInOut" }}
-          className={`absolute inset-0 ${heroSlides[currentHero].color} flex items-center justify-center`}
-        >
-          <div className="absolute inset-0 overflow-hidden z-0">
-            {heroSlides[currentHero].image ? (
-              <>
-                <motion.div 
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: imageLoaded ? 1 : 0 }}
-                  transition={{ duration: 0.8 }}
-                  className="hidden md:block absolute inset-0"
+    <section className="relative w-full bg-brand-cream overflow-hidden border-b border-silver-border">
+      {/* Lightweight Radial Glow (Zero GPU blur filter cost) */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(circle at 12% 15%, rgba(11, 59, 46, 0.06) 0%, transparent 45%), radial-gradient(circle at 88% 85%, rgba(154, 165, 177, 0.12) 0%, transparent 45%)',
+        }}
+      />
+
+      <div className="container mx-auto px-6 py-14 md:py-20 lg:py-24 relative z-10">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentHero}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.75, ease: SILK_EASE }}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center"
+          >
+            {/* Left Editorial Column */}
+            <div className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left">
+              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-warm-alabaster border border-silver-border text-brand-teal-dark text-xs font-semibold tracking-[0.08em] uppercase mb-6">
+                <Sparkles size={13} className="text-brand-rose-deep" />
+                {slide.badge}
+              </span>
+
+              <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-semibold text-brand-dark leading-[1.12] tracking-tight mb-5">
+                {slide.headlineStart}{' '}
+                <span className="italic font-semibold text-brand-rose-deep">
+                  {slide.headlineAccent}
+                </span>{' '}
+                <br className="hidden sm:block" />
+                {slide.headlineEnd}
+              </h1>
+
+              <p className="font-body text-sm sm:text-base lg:text-[17px] text-gray-700 max-w-xl leading-relaxed mb-8">
+                {slide.subtitle}
+              </p>
+
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 mb-10">
+                <Link
+                  href={slide.primaryHref as any}
+                  className="bg-brand-teal text-white px-8 py-4 rounded-full font-body text-xs sm:text-sm tracking-[0.08em] uppercase font-semibold hover:bg-brand-teal-dark transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] flex items-center gap-2.5"
                 >
-                  <Image 
-                    src={heroSlides[currentHero].image}
-                    alt={heroSlides[currentHero].title || "Banner"}
-                    fill
-                    priority
-                    onLoad={() => setImageLoaded(true)}
-                    className="object-cover object-center"
-                    sizes="100vw"
-                  />
-                </motion.div>
-                <motion.div 
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: imageLoaded ? 1 : 0 }}
-                  transition={{ duration: 0.8 }}
-                  className="block md:hidden absolute inset-0"
+                  {slide.primaryCta} <ArrowRight size={16} />
+                </Link>
+                <Link
+                  href={slide.secondaryHref as any}
+                  className="bg-transparent text-brand-dark border border-brand-dark px-7 py-4 rounded-full font-body text-xs sm:text-sm tracking-[0.08em] uppercase font-semibold hover:bg-brand-dark hover:text-white transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
                 >
-                  <Image 
-                    src={heroSlides[currentHero].mobileImage || heroSlides[currentHero].image}
-                    alt={heroSlides[currentHero].title || "Banner"}
+                  {slide.secondaryCta}
+                </Link>
+              </div>
+
+              {/* Micro Trust Bar */}
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 pt-5 border-t border-silver-border text-xs font-body text-gray-700">
+                <span className="flex items-center gap-1.5 font-medium">
+                  <Star size={14} className="fill-amber-400 text-amber-400" />
+                  4.9/5 Customer Rating
+                </span>
+                <span className="flex items-center gap-1.5 font-medium">
+                  <ShieldCheck size={15} className="text-brand-teal" />
+                  Tarnish-Resistant &amp; Nickel-Free
+                </span>
+              </div>
+            </div>
+
+            {/* Right Creative Arched Showcase with Scale-Down Settle */}
+            <div className="lg:col-span-6 relative flex justify-center lg:justify-end">
+              <div className="relative w-full max-w-md lg:max-w-lg">
+                <div className="relative aspect-[4/4.6] w-full rounded-t-[14rem] rounded-b-3xl overflow-hidden border border-silver-border bg-warm-alabaster">
+                  <motion.div
+                    initial={{ scale: 1.06, opacity: 0.85 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ duration: 0.9, ease: SILK_EASE }}
+                    className="w-full h-full relative"
+                  >
+                    <Image
+                      src={slide.mainImage}
+                      alt={slide.collectionLabel}
+                      fill
+                      priority
+                      sizes="(max-width: 1024px) 100vw, 45vw"
+                      className="object-cover object-center"
+                    />
+                  </motion.div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-brand-dark/55 via-transparent to-transparent" />
+
+                  {/* Bottom Caption Inside Arch */}
+                  <div className="absolute bottom-5 left-6 right-6 flex items-end justify-between text-white">
+                    <div>
+                      <span className="text-[11px] uppercase tracking-[0.08em] text-rose-200 font-semibold block">
+                        Featured Look
+                      </span>
+                      <span className="font-heading text-xl sm:text-2xl font-semibold">
+                        {slide.collectionLabel}
+                      </span>
+                    </div>
+                    <span className="bg-warm-alabaster text-brand-dark text-xs font-semibold px-3.5 py-1.5 rounded-full border border-silver-border tabular-nums">
+                      {slide.priceTag}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Floating Secondary Medallion */}
+                <div className="hidden sm:block absolute -bottom-5 -left-8 w-36 h-36 md:w-44 md:h-44 rounded-2xl overflow-hidden border border-silver-border bg-warm-alabaster">
+                  <Image
+                    src={slide.accentImage}
+                    alt="Detail preview"
                     fill
-                    priority
-                    onLoad={() => setImageLoaded(true)}
-                    className="object-cover object-center"
-                    sizes="100vw"
+                    sizes="180px"
+                    className="object-cover"
                   />
-                </motion.div>
-                <div className="absolute inset-0 bg-black/20 md:bg-black/10 transition-opacity duration-700" style={{ opacity: imageLoaded ? 1 : 0 }} />
-              </>
-            ) : (
-              <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]" />
-            )}
-          </div>
-          
-          <div className="container mx-auto px-6 md:px-12 relative z-10 flex flex-col items-center justify-end pb-12 md:pb-24 text-center text-white h-full uppercase font-bold tracking-widest">
-            <motion.div 
-              initial={{ y: 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.5, duration: 0.8 }}
-              className="flex flex-col sm:flex-row items-center justify-center gap-4"
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+
+        {/* Editorial Progress Line & Thin SVG Arrows */}
+        <div className="flex items-center justify-between lg:justify-start gap-6 mt-12">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={goPrev}
+              aria-label="Previous slide"
+              className="p-2 text-brand-dark hover:text-brand-teal transition-colors"
             >
-              <Link href={heroSlides[currentHero].buttonLink as any} className="bg-white text-[#1A1A2E] px-10 py-4 md:px-12 md:py-5 font-body text-[10px] md:text-[11px] tracking-[0.2em] uppercase hover:bg-brand-rose-gold hover:text-white transition-all shadow-2xl font-bold flex items-center gap-3 active:scale-95">
-                {heroSlides[currentHero].buttonText} <ArrowRight size={16} />
-              </Link>
-            </motion.div>
+              <svg width="20" height="12" viewBox="0 0 20 12" fill="none" aria-hidden="true">
+                <path d="M6 1L1 6M1 6L6 11M1 6H19" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+            <span className="text-xs font-medium text-gray-600 tabular-nums">
+              0{currentHero + 1} / 0{heroSlides.length}
+            </span>
+            <button
+              onClick={goNext}
+              aria-label="Next slide"
+              className="p-2 text-brand-dark hover:text-brand-teal transition-colors"
+            >
+              <svg width="20" height="12" viewBox="0 0 20 12" fill="none" aria-hidden="true">
+                <path d="M14 1L19 6M19 6L14 11M19 6H1" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
           </div>
-        </motion.div>
-      </AnimatePresence>
-      
-      <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex gap-3 z-20">
-        {heroSlides.map((_, i) => (
-          <button 
-            key={i} 
-            onClick={() => setCurrentHero(i)}
-            className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${currentHero === i ? 'bg-brand-rose-gold w-8' : 'bg-white/40'}`}
-          />
-        ))}
+
+          <div className="w-36 sm:w-48 h-[2px] bg-[#DCE0E2] overflow-hidden rounded-full">
+            <motion.div
+              animate={{ width: `${progressPercent}%` }}
+              transition={{ duration: 0.6, ease: SILK_EASE }}
+              className="h-full bg-brand-teal"
+            />
+          </div>
+        </div>
       </div>
     </section>
   );

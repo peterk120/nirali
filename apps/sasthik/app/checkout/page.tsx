@@ -180,146 +180,146 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div className="bg-white min-h-screen pb-24">
+    <div className="bg-warm-alabaster min-h-screen pb-24">
       {/* Header / Stepper */}
-      <div className="bg-white border-b border-teal-light py-8 sticky top-0 z-40">
-        <div className="container mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-8">
-           <Link href="/" className="font-heading text-2xl text-brand-teal italic">Sashti Sparkle</Link>
-           <div className="flex items-center gap-4 md:gap-12">
+      <div className="bg-warm-alabaster border-b border-champagne-border py-6 sticky top-0 z-40">
+        <div className="container mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
+           <Link href="/" className="font-heading text-2xl font-semibold text-brand-teal">Niralisai Jewels</Link>
+           <div className="flex items-center gap-4 md:gap-10">
               {steps.map((s, i) => (
                 <div key={s} className="flex items-center gap-3">
-                  <div className={`w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-bold border transition-all ${step > i + 1 ? 'bg-brand-teal border-brand-teal text-white' : step === i + 1 ? 'border-brand-teal text-brand-teal' : 'border-gray-200 text-gray-300'}`}>
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold border transition-colors tabular-nums ${step > i + 1 ? 'bg-brand-teal border-brand-teal text-white' : step === i + 1 ? 'border-brand-teal text-brand-teal' : 'border-champagne-border text-gray-500'}`}>
                     {step > i + 1 ? <CheckCircle2 size={14} /> : i + 1}
                   </div>
-                  <span className={`text-[10px] uppercase tracking-widest font-bold hidden sm:block ${step >= i + 1 ? 'text-brand-dark' : 'text-gray-300'}`}>{s}</span>
-                  {i < steps.length - 1 && <div className="h-px w-8 md:w-16 bg-gray-100 hidden sm:block" />}
+                  <span className={`text-xs uppercase tracking-[0.08em] font-semibold hidden sm:block ${step >= i + 1 ? 'text-brand-dark' : 'text-gray-500'}`}>{s}</span>
+                  {i < steps.length - 1 && <div className="h-px w-8 md:w-14 bg-champagne-border hidden sm:block" />}
                 </div>
               ))}
            </div>
-           <div className="hidden md:flex items-center gap-2 text-brand-rose-gold text-[10px] font-bold tracking-widest uppercase">
-              <ShieldCheck size={14} /> 100% Secure Checkout
+           <div className="hidden md:flex items-center gap-2 text-brand-rose-deep text-xs font-semibold tracking-[0.08em] uppercase">
+              <ShieldCheck size={15} /> 100% Secure Checkout
            </div>
         </div>
       </div>
 
       <div className="container mx-auto px-6 py-12">
-        <div className="flex flex-col lg:flex-row gap-16">
+        <div className="flex flex-col lg:flex-row gap-12 lg:gap-16">
           
           {/* Form Content (65%) */}
           <div className="w-full lg:w-[65%]">
             <AnimatePresence mode="wait">
               {step === 1 && (
-                <motion.div key="step1" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="flex flex-col gap-10">
+                <motion.div key="step1" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} className="flex flex-col gap-10">
                   <section>
-                    <div className="flex justify-between items-center mb-8">
-                       <h2 className="font-heading text-3xl italic">Contact Details</h2>
+                    <div className="flex justify-between items-center mb-6">
+                       <h2 className="font-heading text-3xl font-semibold text-brand-dark">Contact Details</h2>
                        {savedAddresses.length > 0 && (
-                         <div className="flex items-center gap-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                         <div className="flex items-center gap-2 text-xs font-semibold text-gray-600 uppercase tracking-[0.08em]">
                             Scroll to select saved 
-                            <ChevronRight size={12} className="text-brand-teal" />
+                            <ChevronRight size={13} className="text-brand-teal" />
                          </div>
                        )}
                     </div>
 
                     {/* Saved Addresses Selector */}
                     {savedAddresses.length > 0 && (
-                      <div className="flex gap-4 overflow-x-auto pb-6 mb-10 no-scrollbar">
+                      <div className="flex gap-4 overflow-x-auto pb-4 mb-8 no-scrollbar">
                         {savedAddresses.map((addr) => (
                           <div 
                             key={addr._id}
                             onClick={() => handleSelectAddress(addr)}
-                            className="min-w-[240px] p-5 border border-teal-light rounded-2xl bg-teal-light/10 hover:border-brand-teal/50 hover:bg-white transition-all cursor-pointer group shadow-sm active:scale-95"
+                            className="min-w-[240px] p-5 border border-champagne-border rounded-2xl bg-brand-cream hover:border-brand-teal transition-colors cursor-pointer group"
                           >
-                             <div className="flex justify-between items-start mb-3">
-                               <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-brand-rose-gold">{addr.type}</span>
-                               {addr.isDefault && <CheckCircle2 size={12} className="text-brand-teal" />}
+                             <div className="flex justify-between items-start mb-2">
+                               <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-brand-rose-deep">{addr.type}</span>
+                               {addr.isDefault && <CheckCircle2 size={14} className="text-brand-teal" />}
                              </div>
-                             <p className="text-xs font-bold text-brand-dark mb-1">{addr.firstName} {addr.lastName}</p>
-                             <p className="text-[10px] text-gray-500 line-clamp-1 mb-2">{addr.street}</p>
-                             <p className="text-[9px] font-bold text-brand-teal uppercase tracking-widest">Select</p>
+                             <p className="text-sm font-semibold text-brand-dark mb-1">{addr.firstName} {addr.lastName}</p>
+                             <p className="text-xs text-gray-600 line-clamp-1 mb-2">{addr.street}</p>
+                             <p className="text-[11px] font-semibold text-brand-teal-dark uppercase tracking-[0.08em]">Select</p>
                           </div>
                         ))}
                       </div>
                     )}
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                       <input 
                         type="text" 
                         placeholder="First Name" 
                         value={formData.firstName}
                         onChange={(e) => setFormData({...formData, firstName: e.target.value})}
-                        className="p-4 bg-teal-light/30 border border-teal-light rounded-xl font-body text-sm outline-none focus:border-brand-teal transition-all" 
+                        className="p-4 bg-brand-cream border border-champagne-border rounded-xl font-body text-sm text-brand-dark placeholder:text-gray-500 outline-none focus:border-brand-teal transition-colors" 
                       />
                       <input 
                         type="text" 
                         placeholder="Last Name" 
                         value={formData.lastName}
                         onChange={(e) => setFormData({...formData, lastName: e.target.value})}
-                        className="p-4 bg-teal-light/30 border border-teal-light rounded-xl font-body text-sm outline-none focus:border-brand-teal transition-all" 
+                        className="p-4 bg-brand-cream border border-champagne-border rounded-xl font-body text-sm text-brand-dark placeholder:text-gray-500 outline-none focus:border-brand-teal transition-colors" 
                       />
                       <input 
                         type="email" 
                         placeholder="Email Address" 
                         value={formData.email}
                         onChange={(e) => setFormData({...formData, email: e.target.value})}
-                        className="md:col-span-2 p-4 bg-teal-light/30 border border-teal-light rounded-xl font-body text-sm outline-none focus:border-brand-teal transition-all" 
+                        className="md:col-span-2 p-4 bg-brand-cream border border-champagne-border rounded-xl font-body text-sm text-brand-dark placeholder:text-gray-500 outline-none focus:border-brand-teal transition-colors" 
                       />
                       <input 
                         type="tel" 
                         placeholder="Mobile Number" 
                         value={formData.phone}
                         onChange={(e) => setFormData({...formData, phone: e.target.value})}
-                        className="md:col-span-2 p-4 bg-teal-light/30 border border-teal-light rounded-xl font-body text-sm outline-none focus:border-brand-teal transition-all" 
+                        className="md:col-span-2 p-4 bg-brand-cream border border-champagne-border rounded-xl font-body text-sm text-brand-dark placeholder:text-gray-500 outline-none focus:border-brand-teal transition-colors" 
                       />
                     </div>
                   </section>
                   <section>
-                    <h2 className="font-heading text-3xl mb-8 italic">Shipping Address</h2>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <h2 className="font-heading text-3xl font-semibold text-brand-dark mb-6">Shipping Address</h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                       <input 
                         type="text" 
                         placeholder="Flat No. / Building Name" 
                         value={formData.address}
                         onChange={(e) => setFormData({...formData, address: e.target.value})}
-                        className="md:col-span-2 p-4 bg-teal-light/30 border border-teal-light rounded-xl font-body text-sm outline-none focus:border-brand-teal transition-all" 
+                        className="md:col-span-2 p-4 bg-brand-cream border border-champagne-border rounded-xl font-body text-sm text-brand-dark placeholder:text-gray-500 outline-none focus:border-brand-teal transition-colors" 
                       />
                       <input 
                         type="text" 
                         placeholder="Area / Street" 
                         value={formData.area}
                         onChange={(e) => setFormData({...formData, area: e.target.value})}
-                        className="md:col-span-2 p-4 bg-teal-light/30 border border-teal-light rounded-xl font-body text-sm outline-none focus:border-brand-teal transition-all" 
+                        className="md:col-span-2 p-4 bg-brand-cream border border-champagne-border rounded-xl font-body text-sm text-brand-dark placeholder:text-gray-500 outline-none focus:border-brand-teal transition-colors" 
                       />
                       <input 
                         type="text" 
                         placeholder="Pincode" 
                         value={formData.pincode}
                         onChange={(e) => setFormData({...formData, pincode: e.target.value})}
-                        className="p-4 bg-teal-light/30 border border-teal-light rounded-xl font-body text-sm outline-none focus:border-brand-teal transition-all" 
+                        className="p-4 bg-brand-cream border border-champagne-border rounded-xl font-body text-sm text-brand-dark placeholder:text-gray-500 outline-none focus:border-brand-teal transition-colors" 
                       />
                       <input 
                         type="text" 
                         placeholder="City" 
                         value={formData.city}
                         onChange={(e) => setFormData({...formData, city: e.target.value})}
-                        className="p-4 bg-teal-light/30 border border-teal-light rounded-xl font-body text-sm outline-none focus:border-brand-teal transition-all" 
+                        className="p-4 bg-brand-cream border border-champagne-border rounded-xl font-body text-sm text-brand-dark placeholder:text-gray-500 outline-none focus:border-brand-teal transition-colors" 
                       />
                       <input 
                         type="text" 
                         placeholder="State" 
                         value={formData.state}
                         onChange={(e) => setFormData({...formData, state: e.target.value})}
-                        className="p-4 bg-teal-light/30 border border-teal-light rounded-xl font-body text-sm outline-none focus:border-brand-teal transition-all" 
+                        className="p-4 bg-brand-cream border border-champagne-border rounded-xl font-body text-sm text-brand-dark placeholder:text-gray-500 outline-none focus:border-brand-teal transition-colors" 
                       />
                     </div>
                     
                     {/* Save Address Checkbox */}
                     {token && (
-                      <div className="mt-8 flex items-center gap-3 cursor-pointer group" onClick={() => setSaveAddress(!saveAddress)}>
-                         <div className={`w-5 h-5 rounded border transition-all flex items-center justify-center ${saveAddress ? 'bg-brand-teal border-brand-teal text-white' : 'border-teal-light bg-teal-light/30'}`}>
+                      <div className="mt-6 flex items-center gap-3 cursor-pointer group" onClick={() => setSaveAddress(!saveAddress)}>
+                         <div className={`w-5 h-5 rounded border transition-colors flex items-center justify-center ${saveAddress ? 'bg-brand-teal border-brand-teal text-white' : 'border-champagne-border bg-brand-cream'}`}>
                             {saveAddress && <CheckCircle2 size={12} />}
                          </div>
-                         <span className="text-[11px] font-bold text-gray-500 uppercase tracking-widest group-hover:text-brand-dark transition-colors">Save this address for future orders</span>
+                         <span className="text-xs font-semibold text-gray-600 uppercase tracking-[0.08em] group-hover:text-brand-dark transition-colors">Save this address for future orders</span>
                       </div>
                     )}
                   </section>
@@ -327,25 +327,25 @@ export default function CheckoutPage() {
               )}
 
               {step === 2 && (
-                <motion.div key="step2" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
-                   <h2 className="font-heading text-3xl mb-8 italic text-left">Choose Delivery Method</h2>
-                   <div className="flex flex-col gap-6">
-                      <div className="p-6 border-2 border-brand-teal rounded-2xl bg-teal-light/10 flex justify-between items-center cursor-pointer">
+                <motion.div key="step2" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }}>
+                   <h2 className="font-heading text-3xl font-semibold text-brand-dark mb-6 text-left">Choose Delivery Method</h2>
+                   <div className="flex flex-col gap-5">
+                      <div className="p-6 border border-brand-teal rounded-2xl bg-brand-cream flex justify-between items-center cursor-pointer">
                          <div className="flex items-center gap-4">
-                            <Truck size={24} className="text-brand-teal" />
+                            <Truck size={22} className="text-brand-teal" />
                             <div className="text-left">
-                               <p className="text-sm font-bold text-brand-dark">Standard Delivery (FREE)</p>
-                               <p className="text-xs text-gray-500">Delivered within 5-7 business days</p>
+                               <p className="text-sm font-semibold text-brand-dark">Complimentary Insured Delivery</p>
+                               <p className="text-xs text-gray-600">Delivered within 3–5 business days in velvet keepsake packaging</p>
                             </div>
                          </div>
-                         <CheckCircle2 size={24} className="text-brand-teal" />
+                         <CheckCircle2 size={22} className="text-brand-teal" />
                       </div>
-                      <div className="p-6 border border-teal-light rounded-2xl flex justify-between items-center cursor-pointer opacity-50">
+                      <div className="p-6 border border-champagne-border rounded-2xl bg-brand-cream/50 flex justify-between items-center opacity-60">
                          <div className="flex items-center gap-4">
-                            <Truck size={24} className="text-gray-400" />
+                            <Truck size={22} className="text-gray-500" />
                             <div className="text-left">
-                               <p className="text-sm font-bold text-gray-400">Express Delivery (+₹149)</p>
-                               <p className="text-xs text-gray-400">Delivered within 24-48 hours (Currently unavailable)</p>
+                               <p className="text-sm font-semibold text-gray-600 tabular-nums">Express Air Dispatch (+₹149)</p>
+                               <p className="text-xs text-gray-500">Delivered within 24–48 hours (Currently unavailable)</p>
                             </div>
                          </div>
                       </div>
@@ -354,28 +354,28 @@ export default function CheckoutPage() {
               )}
 
               {step === 3 && (
-                <motion.div key="step3" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
-                   <h2 className="font-heading text-3xl mb-8 italic text-left">Select Payment Method</h2>
-                   <div className="flex flex-col gap-6">
+                <motion.div key="step3" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }}>
+                   <h2 className="font-heading text-3xl font-semibold text-brand-dark mb-6 text-left">Select Payment Method</h2>
+                   <div className="flex flex-col gap-4">
                       {[
                         { id: 'upi', name: 'UPI / PhonePe / Google Pay', icon: CreditCard },
                         { id: 'card', name: 'Credit / Debit Card', icon: CreditCard },
                         { id: 'cod', name: 'Cash on Delivery', icon: Truck },
                       ].map((p, i) => (
-                        <div key={p.id} className={`p-6 border rounded-2xl flex justify-between items-center cursor-pointer ${i === 0 ? 'border-brand-teal bg-teal-light/10' : 'border-teal-light'}`}>
+                        <div key={p.id} className={`p-5 border rounded-2xl flex justify-between items-center cursor-pointer ${i === 0 ? 'border-brand-teal bg-brand-cream' : 'border-champagne-border bg-warm-alabaster'}`}>
                            <div className="flex items-center gap-4 text-left">
-                              <p.icon size={20} className={i === 0 ? 'text-brand-teal' : 'text-gray-400'} />
-                              <p className="text-sm font-bold text-brand-dark">{p.name}</p>
+                              <p.icon size={20} className={i === 0 ? 'text-brand-teal' : 'text-gray-500'} />
+                              <p className="text-sm font-semibold text-brand-dark">{p.name}</p>
                            </div>
-                           <div className={`w-5 h-5 rounded-full border-2 ${i === 0 ? 'border-brand-teal border-[6px]' : 'border-teal-light'}`} />
+                           <div className={`w-5 h-5 rounded-full border-2 ${i === 0 ? 'border-brand-teal border-[6px]' : 'border-champagne-border'}`} />
                         </div>
                       ))}
                       
-                      <div className="mt-6 bg-rose-light p-6 rounded-2xl border border-rose-medium flex items-start gap-4">
-                         <Info size={18} className="text-brand-rose-gold mt-1 shrink-0" />
+                      <div className="mt-4 bg-rose-light p-5 rounded-2xl border border-rose-medium flex items-start gap-4">
+                         <Info size={18} className="text-brand-rose-deep mt-0.5 shrink-0" />
                          <div className="text-left">
-                            <p className="text-xs font-bold text-brand-rose-gold tracking-widest uppercase mb-2">Member Special</p>
-                            <p className="text-sm text-gray-600 font-body leading-relaxed">By paying online, you save an additional <span className="font-bold">₹50</span> on this order!</p>
+                            <p className="text-xs font-semibold text-brand-rose-deep tracking-[0.08em] uppercase mb-1">Member Privilege</p>
+                            <p className="text-sm text-gray-700 font-body leading-relaxed tabular-nums">By paying online, you save an additional <span className="font-semibold">₹50</span> on this order.</p>
                          </div>
                       </div>
                    </div>
@@ -383,63 +383,63 @@ export default function CheckoutPage() {
               )}
             </AnimatePresence>
 
-            <div className="mt-12 flex gap-4">
+            <div className="mt-10 flex gap-4">
                {step > 1 && (
-                 <button onClick={prevStep} className="px-8 py-5 border border-teal-light rounded-xl font-bold tracking-widest uppercase text-[10px] text-gray-400 hover:text-brand-teal transition-all flex items-center gap-2">
-                    <ArrowLeft size={16} /> Back
+                 <button onClick={prevStep} className="px-7 py-4 border border-brand-dark rounded-full font-semibold tracking-[0.08em] uppercase text-xs text-brand-dark hover:bg-brand-dark hover:text-white transition-colors flex items-center gap-2">
+                    <ArrowLeft size={15} /> Back
                  </button>
                )}
                <button 
                 onClick={() => step === 3 ? handlePlaceOrder() : nextStep()}
                 disabled={loading}
-                className={`flex-grow bg-brand-teal text-white py-5 rounded-xl font-bold tracking-[0.2em] uppercase text-xs hover:bg-brand-dark transition-all shadow-xl ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                className={`flex-grow bg-brand-teal text-white py-4 rounded-full font-semibold tracking-[0.08em] uppercase text-xs hover:bg-brand-teal-dark transition-colors ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
                >
-                 {loading ? 'Processing...' : step === 3 ? 'Place Order & Pay' : 'Continue to ' + steps[step]}
+                 {loading ? 'Processing...' : step === 3 ? 'Complete Order' : 'Continue to ' + steps[step]}
                </button>
             </div>
           </div>
 
           {/* Cart Summary (35%) */}
           <div className="w-full lg:w-[35%]">
-            <div className="bg-teal-light/20 border border-teal-light rounded-3xl p-8 sticky top-36">
-               <div className="flex justify-between items-end mb-8 border-b border-teal-light pb-4 text-left">
-                  <h3 className="font-heading text-2xl text-brand-dark">Order Summary</h3>
-                  <Link href="/cart" className="text-[10px] text-brand-rose-gold font-bold uppercase tracking-widest hover:text-brand-teal transition-colors">Edit Bag</Link>
+            <div className="bg-brand-cream border border-champagne-border rounded-2xl p-7 sticky top-32">
+               <div className="flex justify-between items-end mb-6 border-b border-champagne-border pb-4 text-left">
+                  <h3 className="font-heading text-2xl font-semibold text-brand-dark">Order Summary</h3>
+                  <Link href="/cart" className="text-xs text-brand-rose-deep font-semibold uppercase tracking-[0.08em] hover:text-brand-teal transition-colors">Edit Bag</Link>
                </div>
                
-               <div className="flex flex-col gap-4 mb-8">
+               <div className="flex flex-col gap-4 mb-6">
                   {cartItems.map((item) => (
-                    <div key={item.productId} className="flex gap-4 items-center text-left">
-                       <div className="w-12 h-12 bg-white rounded border border-teal-light shrink-0 overflow-hidden">
-                          {item.image && <img src={item.image} alt={item.name} className="w-full h-full object-cover" />}
+                    <div key={item.productId} className="flex gap-3.5 items-center text-left">
+                       <div className="w-12 h-14 bg-warm-alabaster rounded-lg border border-champagne-border shrink-0 overflow-hidden">
+                          {item.image && <img src={item.image} alt={item.name} width={48} height={56} decoding="async" className="w-full h-full object-cover" />}
                        </div>
-                       <div className="flex-grow">
-                          <p className="text-xs font-bold font-body text-brand-dark line-clamp-1">{item.name}</p>
-                          <p className="text-[10px] text-gray-400">Qty: {item.quantity}</p>
+                       <div className="flex-grow min-w-0">
+                          <p className="text-xs font-semibold font-body text-brand-dark truncate">{item.name}</p>
+                          <p className="text-[11px] text-gray-600 tabular-nums">Qty: {item.quantity}</p>
                        </div>
-                       <span className="text-xs font-bold text-brand-teal italic">₹{((item.price || 0) * item.quantity).toLocaleString()}</span>
+                       <span className="text-xs font-semibold text-brand-dark tabular-nums">₹{((item.price || 0) * item.quantity).toLocaleString()}</span>
                     </div>
                   ))}
                </div>
 
-               <div className="flex flex-col gap-4 text-xs font-body text-gray-500 border-t border-teal-light pt-6">
-                  <div className="flex justify-between font-body">
+               <div className="flex flex-col gap-3.5 text-xs font-body text-gray-600 border-t border-champagne-border pt-5 tabular-nums">
+                  <div className="flex justify-between">
                      <span>Bag Total</span>
                      <span>₹{subtotal.toLocaleString()}</span>
                   </div>
-                  <div className="flex justify-between text-brand-rose-gold font-bold font-body">
+                  <div className="flex justify-between text-brand-rose-deep font-semibold">
                      <span>Discount</span>
                      <span>- ₹{discount.toLocaleString()}</span>
                   </div>
-                  <div className="flex justify-between font-body">
-                     <span>Shipping</span>
-                     <span className={shipping === 0 ? "text-green-600 font-bold uppercase text-[9px]" : ""}>
-                        {shipping === 0 ? "FREE" : `₹${shipping.toLocaleString()}`}
+                  <div className="flex justify-between">
+                     <span>Insured Delivery</span>
+                     <span className={shipping === 0 ? "text-emerald-700 font-semibold uppercase text-[11px] tracking-[0.08em]" : ""}>
+                        {shipping === 0 ? "COMPLIMENTARY" : `₹${shipping.toLocaleString()}`}
                      </span>
                   </div>
-                  <div className="flex justify-between border-t border-teal-light pt-4 mt-2">
-                     <span className="text-base font-heading text-brand-dark italic">Total to Pay</span>
-                     <span className="text-xl font-bold text-brand-teal italic">₹{total.toLocaleString()}</span>
+                  <div className="flex justify-between border-t border-champagne-border pt-4 mt-1">
+                     <span className="text-lg font-heading font-semibold text-brand-dark">Total to Pay</span>
+                     <span className="text-xl font-semibold text-brand-dark tabular-nums">₹{total.toLocaleString()}</span>
                   </div>
                </div>
             </div>

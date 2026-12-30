@@ -9,17 +9,31 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        'brand-teal': '#1A7A7A',
-        'brand-rose-gold': '#B76E79',
-        'brand-dark': '#1A1A2E',
-        'teal-light': '#F0FAFA',
-        'teal-medium': '#E1F5F5',
-        'rose-light': '#FEF8F9',
-        'rose-medium': '#FCF1F3',
+        'brand-emerald': '#0B3B2E',
+        'brand-emerald-dark': '#06241C',
+        'brand-silver': '#9AA5B1',
+        'brand-silver-deep': '#4A5568',
+        'brand-dark': '#111C1A',
+        'warm-alabaster': '#FAF9F6',
+        'brand-cream': '#F3F2EE',
+        'silver-border': '#DCE0E2',
+        'champagne-border': '#DCE0E2',
+        'emerald-light': '#EDF3F1',
+        'emerald-medium': '#D4E2DD',
+        'silver-light': '#F1F4F6',
+        'silver-medium': '#E2E8F0',
+        'brand-teal': '#0B3B2E',
+        'brand-teal-dark': '#06241C',
+        'brand-rose-gold': '#9AA5B1',
+        'brand-rose-deep': '#4A5568',
+        'teal-light': '#EDF3F1',
+        'teal-medium': '#D4E2DD',
+        'rose-light': '#F1F4F6',
+        'rose-medium': '#E2E8F0',
       },
       fontFamily: {
-        heading: ['var(--font-heading)', 'serif'],
-        body: ['var(--font-body)', 'sans-serif'],
+        heading: ['var(--font-heading)', 'Georgia', 'serif'],
+        body: ['var(--font-body)', 'system-ui', 'sans-serif'],
       },
       animation: {
         'fade-in': 'fade-in 0.5s ease-out',
@@ -51,7 +65,7 @@ const config: Config = {
         },
       },
       boxShadow: {
-        luxury: '0 20px 60px rgba(0,0,0,0.12)',
+        luxury: '0 20px 60px rgba(17, 28, 26, 0.08)',
       },
       container: {
         center: true,
@@ -62,7 +76,7 @@ const config: Config = {
         },
       },
       screens: {
-        xs: '375px', // mobile-first base
+        xs: '375px',
       },
     },
   },

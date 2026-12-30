@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const { logActivity } = require('../utils/logger');
 const { uploadToCloudinary } = require('../utils/cloudinary');
 
@@ -81,11 +82,16 @@ const getSuggestions = async (req, res) => {
   }
 };
 
-// Get product by ID
+// Get product by ID or slug
 const getProductById = async (req, res) => {
   try {
     const Product = req.dbModels.Product;
-    const product = await Product.findById(req.params.id);
+    const { id } = req.params;
+    const query = mongoose.Types.ObjectId.isValid(id)
+      ? { $or: [{ _id: id }, { slug: id }] }
+      : { slug: id };
+
+    const product = await Product.findOne(query);
     if (!product) {
       return res.status(404).json({ success: false, message: 'Product not found' });
     }

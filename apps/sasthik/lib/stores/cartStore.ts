@@ -18,6 +18,9 @@ interface CartItem {
 interface CartStore {
     items: CartItem[];
     isLoading: boolean;
+    isDrawerOpen: boolean;
+    openDrawer: () => void;
+    closeDrawer: () => void;
     setItems: (items: CartItem[]) => void;
     fetchCart: () => Promise<void>;
     addItem: (item: CartItem) => Promise<void>;
@@ -33,7 +36,10 @@ export const useCartStore = create<CartStore>()(
         (set, get) => ({
             items: [],
             isLoading: false,
+            isDrawerOpen: false,
 
+            openDrawer: () => set({ isDrawerOpen: true }),
+            closeDrawer: () => set({ isDrawerOpen: false }),
             setItems: (items) => set({ items }),
 
             fetchCart: async () => {
@@ -72,27 +78,21 @@ export const useCartStore = create<CartStore>()(
             addItem: async (item) => {
                 const token = localStorage.getItem('token');
 
-                // Guest cart handling - store locally until login
-                if (!token) {
-                    console.warn('Guest cart addition: Item added to local store.');
-                    const currentItems = get().items;
-                    const existingIndex = currentItems.findIndex(i => i.productId === item.productId);
-
-                    if (existingIndex > -1) {
-                        const updatedItems = [...currentItems];
-                        updatedItems[existingIndex].quantity = Math.min(
-                            updatedItems[existingIndex].quantity + (item.quantity || 1),
-                            10
-                        );
-                        set({ items: updatedItems });
-                    } else {
-                        set({ items: [...currentItems, { ...item, quantity: item.quantity || 1 }] });
-                    }
-                    
-                    // Force re-render by triggering a state update
-                    setTimeout(() => set({ items: [...get().items] }), 0);
-                    return;
+                // Optimistic 0ms UI update
+                const currentItems = get().items;
+                const existingIndex = currentItems.findIndex(i => i.productId === item.productId);
+                if (existingIndex > -1) {
+                    const updatedItems = [...currentItems];
+                    updatedItems[existingIndex] = {
+                        ...updatedItems[existingIndex],
+                        quantity: Math.min(updatedItems[existingIndex].quantity + (item.quantity || 1), 10)
+                    };
+                    set({ items: updatedItems });
+                } else {
+                    set({ items: [...currentItems, { ...item, quantity: item.quantity || 1 }] });
                 }
+
+                if (!token) return;
 
                 try {
                     const response = await fetch(`${baseUrl}/cart`, {
@@ -109,43 +109,20 @@ export const useCartStore = create<CartStore>()(
                         })
                     });
 
-                    if (!response.ok) throw new Error('Failed to add to backend cart');
-
-                    // Immediately refresh cart to sync with backend
-                    await get().fetchCart();
-                    
-                    // Small delay to ensure UI updates
-                    setTimeout(() => set({ items: [...get().items] }), 100);
+                    if (response.ok) {
+                        await get().fetchCart();
+                    }
                 } catch (e) {
                     console.error('Failed to add to cart', e);
-                    // Fallback: Update local state even if API fails
-                    const currentItems = get().items;
-                    const existingIndex = currentItems.findIndex(i => i.productId === item.productId);
-                    if (existingIndex > -1) {
-                        const updatedItems = [...currentItems];
-                        updatedItems[existingIndex].quantity = Math.min(
-                            updatedItems[existingIndex].quantity + (item.quantity || 1),
-                            10
-                        );
-                        set({ items: updatedItems });
-                    } else {
-                        set({ items: [...currentItems, { ...item, quantity: item.quantity || 1 }] });
-                    }
-                    
-                    // Force re-render
-                    setTimeout(() => set({ items: [...get().items] }), 0);
                 }
             },
 
             removeItem: async (productId: string) => {
                 const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-                
-                // For guest users, update locally
-                if (!token) {
-                    const currentItems = get().items;
-                    set({ items: currentItems.filter(i => i.productId !== productId) });
-                    return;
-                }
+
+                // Optimistic 0ms removal
+                set({ items: get().items.filter(i => i.productId !== productId) });
+                if (!token) return;
 
                 try {
                     const response = await fetch(`${baseUrl}/cart?productId=${productId}`, {
@@ -162,14 +139,13 @@ export const useCartStore = create<CartStore>()(
                 const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
                 const safeQuantity = Math.max(1, Math.min(quantity, 10));
 
-                if (!token) {
-                    const currentItems = get().items;
-                    const updatedItems = currentItems.map(item => 
+                // Optimistic 0ms quantity update
+                set({
+                    items: get().items.map(item =>
                         item.productId === productId ? { ...item, quantity: safeQuantity } : item
-                    );
-                    set({ items: updatedItems });
-                    return;
-                }
+                    )
+                });
+                if (!token) return;
 
                 try {
                     const response = await fetch(`${baseUrl}/cart`, {
@@ -186,12 +162,6 @@ export const useCartStore = create<CartStore>()(
                     }
                 } catch (e) {
                     console.error('Failed to update quantity', e);
-                    // Fallback local update
-                    const currentItems = get().items;
-                    const updatedItems = currentItems.map(item => 
-                        item.productId === productId ? { ...item, quantity: safeQuantity } : item
-                    );
-                    set({ items: updatedItems });
                 }
             },
 

@@ -3,14 +3,62 @@
 @tailwind utilities;
 
 :root {
-  --brand-teal: #1A7A7A;
-  --brand-rose-gold: #B76E79;
-  --brand-dark: #1A1A2E;
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 255, 255, 255;
-  --background-end-rgb: 255, 255, 255;
-  --font-heading: 'Playfair Display', Georgia, serif;
-  --font-body: 'DM Sans', system-ui, sans-serif;
+  --brand-emerald: #0B3B2E;
+  --brand-emerald-dark: #06241C;
+  --brand-silver: #9AA5B1;
+  --brand-silver-deep: #4A5568;
+  --brand-teal: #0B3B2E;
+  --brand-teal-dark: #06241C;
+  --brand-rose-gold: #9AA5B1;
+  --brand-rose-deep: #4A5568;
+  --brand-dark: #111C1A;
+  --foreground-rgb: 17, 28, 26;
+  --background-start-rgb: 250, 249, 246;
+  --background-end-rgb: 250, 249, 246;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    padding: 0;
+    margin: 0;
+  }
+
+  html {
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  body {
+    max-width: 100vw;
+    overflow-x: clip;
+    color: rgb(var(--foreground-rgb));
+    background-color: #FAF9F6;
+    font-family: var(--font-body), system-ui, sans-serif;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  input,
+  button,
+  select,
+  textarea {
+    font-family: var(--font-body), system-ui, sans-serif;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+  }
 }
 
 .text-brand-teal {
@@ -22,49 +70,34 @@
 }
 
 .font-playfair {
-  font-family: var(--font-heading);
+  font-family: var(--font-heading), Georgia, serif;
 }
 
 .font-dm-sans {
-  font-family: var(--font-body);
+  font-family: var(--font-body), system-ui, sans-serif;
 }
 
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
+.tabular-prices {
+  font-variant-numeric: tabular-nums;
 }
 
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
+@view-transition {
+  navigation: auto;
 }
 
-body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ────────────────────────────────────────────────────────────────
-   RESPONSIVE UTILITIES & BASE ENHANCEMENTS
-   Mobile-first responsive foundation
-   ──────────────────────────────────────────────────────────────── */
-
-/* Ensure all images are responsive by default */
-img {
-  max-width: 100%;
-  height: auto;
+/* Hide scrollbars cleanly where horizontal scrolling is intentional */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
-
-/* Prevent horizontal scroll globally */
-html {
-  overflow-x: hidden;
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Responsive container padding */
@@ -105,18 +138,5 @@ html {
     max-width: 1280px;
     padding-left: 3rem;
     padding-right: 3rem;
-  }
-}
-
-/* Responsive typography base */
-@media (max-width: 768px) {
-  html {
-    font-size: 14px; /* Slightly smaller base on mobile */
-  }
-}
-
-@media (max-width: 480px) {
-  html {
-    font-size: 13px; /* Even smaller for very small screens */
   }
 }

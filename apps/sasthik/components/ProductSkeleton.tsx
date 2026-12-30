@@ -4,9 +4,9 @@ import { motion } from 'framer-motion';
 
 export default function ProductSkeleton() {
   return (
-    <div className="bg-white border border-teal-light rounded-xl overflow-hidden shadow-sm">
+    <div className="bg-white border border-champagne-border rounded-2xl overflow-hidden">
       {/* Image Area Skeleton */}
-      <div className="aspect-square relative overflow-hidden bg-gray-100">
+      <div className="aspect-[4/5] relative overflow-hidden bg-brand-cream">
         <motion.div
           className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent"
           animate={{ x: ['-100%', '100%'] }}

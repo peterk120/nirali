@@ -103,88 +103,86 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white flex flex-col items-center justify-center py-20 px-6">
-      <div className="w-full max-w-xl bg-white border border-teal-light rounded-[40px] overflow-hidden shadow-luxury flex flex-col md:flex-row">
+    <div className="min-h-screen bg-warm-alabaster flex flex-col items-center justify-center py-16 px-6">
+      <div className="w-full max-w-xl bg-brand-cream border border-champagne-border rounded-3xl overflow-hidden flex flex-col md:flex-row">
         
         {/* Brand Side (Desktop) */}
-        <div className="hidden md:flex flex-col justify-center p-12 bg-brand-teal text-white w-[40%] text-center relative overflow-hidden">
-           <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -mr-16 -mt-16" />
-           <div className="absolute bottom-0 left-0 w-24 h-24 bg-brand-rose-gold/20 rounded-full -ml-12 -mb-12" />
+        <div className="hidden md:flex flex-col justify-center p-10 bg-brand-teal text-white w-[42%] text-center relative overflow-hidden">
+           <h1 className="font-heading text-4xl font-semibold mb-5">Look Royal. <span className="italic font-medium text-rose-200">Pay Less.</span></h1>
+           <div className="w-12 h-px bg-brand-rose-gold mx-auto mb-5" />
+           <p className="text-xs font-body text-white/85 leading-relaxed tracking-[0.08em] uppercase mb-10">Heirloom Indian Jewellery for Every Occasion</p>
            
-           <h1 className="font-heading text-4xl mb-6 italic">Look Royal. Pay Less.</h1>
-           <div className="w-12 h-px bg-brand-rose-gold mx-auto mb-6" />
-           <p className="text-[11px] font-body text-teal-light/70 leading-relaxed tracking-widest uppercase mb-12">Premium Imitation Jewellery for Every Occasion</p>
-           
-           <div className="flex flex-col gap-4 items-center">
-              <div className="flex items-center gap-2 text-[9px] font-bold tracking-widest uppercase text-brand-rose-gold">
+           <div className="flex flex-col gap-3 items-center">
+              <div className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.08em] uppercase text-rose-200">
                  <ShieldCheck size={14} /> Secure Access
               </div>
            </div>
         </div>
 
         {/* Form Side */}
-        <div className="flex-grow p-8 md:p-12">
-          <div className="mb-10 text-center md:text-left">
-            <h2 className="font-heading text-4xl text-brand-dark mb-2 italic">
+        <div className="flex-grow p-8 md:p-10 bg-warm-alabaster">
+          <div className="mb-8 text-center md:text-left">
+            <h2 className="font-heading text-3xl md:text-4xl font-semibold text-brand-dark mb-1.5">
               {isRegistering ? 'Create Account' : 'Welcome Back'}
             </h2>
-            <p className="text-[10px] text-brand-rose-gold font-bold tracking-widest uppercase">
-              {isRegistering ? 'Join our sparkle family' : 'Sign in to your account'}
+            <p className="text-xs text-brand-rose-deep font-semibold tracking-[0.08em] uppercase">
+              {isRegistering ? 'Join the Niralisai family' : 'Sign in to your account'}
             </p>
           </div>
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             {isRegistering && (
               <div>
-                <label className="block text-[10px] font-bold text-gray-400 tracking-widest uppercase mb-2">Full Name</label>
+                <label className="block text-xs font-semibold text-gray-600 tracking-[0.08em] uppercase mb-2">Full Name</label>
                 <input 
                   {...register('name')}
                   type="text" 
-                  className="w-full p-4 bg-teal-light/30 border border-teal-light rounded-xl font-body text-sm outline-none focus:border-brand-teal transition-all" 
+                  className="w-full p-3.5 bg-brand-cream border border-champagne-border rounded-xl font-body text-sm text-brand-dark outline-none focus:border-brand-teal transition-colors" 
                   placeholder="Enter your name" 
                 />
-                {errors.name && <p className="text-[10px] text-red-500 mt-1 font-bold">{errors.name.message}</p>}
+                {errors.name && <p className="text-xs text-red-600 mt-1 font-medium">{errors.name.message}</p>}
               </div>
             )}
 
             <div>
-              <label className="block text-[10px] font-bold text-gray-400 tracking-widest uppercase mb-2">Email Address</label>
+              <label className="block text-xs font-semibold text-gray-600 tracking-[0.08em] uppercase mb-2">Email Address</label>
               <input 
                 {...register('email')}
                 type="email" 
-                className="w-full p-4 bg-teal-light/30 border border-teal-light rounded-xl font-body text-sm outline-none focus:border-brand-teal transition-all" 
+                className="w-full p-3.5 bg-brand-cream border border-champagne-border rounded-xl font-body text-sm text-brand-dark outline-none focus:border-brand-teal transition-colors" 
                 placeholder="your@email.com" 
               />
-              {errors.email && <p className="text-[10px] text-red-500 mt-1 font-bold">{errors.email.message}</p>}
+              {errors.email && <p className="text-xs text-red-600 mt-1 font-medium">{errors.email.message}</p>}
             </div>
 
             <div>
-              <label className="block text-[10px] font-bold text-gray-400 tracking-widest uppercase mb-2">Password</label>
+              <label className="block text-xs font-semibold text-gray-600 tracking-[0.08em] uppercase mb-2">Password</label>
               <div className="relative">
                 <input 
                   {...register('password')}
                   type={showPassword ? 'text' : 'password'} 
-                  className="w-full p-4 bg-teal-light/30 border border-teal-light rounded-xl font-body text-sm outline-none focus:border-brand-teal transition-all pr-12" 
+                  className="w-full p-3.5 bg-brand-cream border border-champagne-border rounded-xl font-body text-sm text-brand-dark outline-none focus:border-brand-teal transition-colors pr-12" 
                   placeholder="••••••••" 
                 />
                 <button 
                   type="button" 
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-brand-teal"
+                  aria-label="Toggle password visibility"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-brand-teal"
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
-              {errors.password && <p className="text-[10px] text-red-500 mt-1 font-bold">{errors.password.message}</p>}
+              {errors.password && <p className="text-xs text-red-600 mt-1 font-medium">{errors.password.message}</p>}
             </div>
 
             <button 
               type="submit" 
               disabled={isSubmitting}
-              className="w-full bg-brand-teal text-white py-5 rounded-2xl font-bold tracking-[0.2em] uppercase text-xs hover:bg-brand-dark transition-all shadow-luxury flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed group"
+              className="w-full bg-brand-teal text-white py-4 rounded-full font-semibold tracking-[0.08em] uppercase text-xs hover:bg-brand-teal-dark transition-colors flex items-center justify-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? 'Processing...' : isRegistering ? 'Sign Up' : 'Sign In'}
-              {!isSubmitting && <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />}
+              {!isSubmitting && <ArrowRight size={16} />}
             </button>
 
             <div className="text-center mt-8">
