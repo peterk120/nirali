@@ -26,7 +26,7 @@ const getProducts = async (req, res) => {
     }
 
     // Default fields for listing views to reduce payload size
-    const selectFields = 'name price originalPrice image slug category brand stock status averageRating totalReviews';
+    const selectFields = 'name price originalPrice image images slug category material brand stock status averageRating totalReviews attributes';
 
     const [products, totalCount] = await Promise.all([
       Product.find(queryObj)
@@ -113,22 +113,35 @@ const parseProductData = (req) => {
   return req.body;
 };
 
+// Helper: Upload single or multiple images from req.file / req.files
+async function uploadProductImages(req) {
+  const files = [];
+  if (req.file) files.push(req.file);
+  if (req.files?.image) files.push(...req.files.image);
+  if (req.files?.images) files.push(...req.files.images);
+
+  if (files.length === 0) return [];
+
+  const results = await Promise.all(
+    files.map((f) =>
+      uploadToCloudinary(f.buffer, f.originalname, f.mimetype, 'products')
+    )
+  );
+  return results;
+}
+
 // Create product
 const createProduct = async (req, res) => {
   try {
     const Product = req.dbModels.Product;
     const productData = parseProductData(req);
 
-    // Handle image upload if present
-    if (req.file) {
-      const uploadResult = await uploadToCloudinary(
-        req.file.buffer, 
-        req.file.originalname, 
-        req.file.mimetype,
-        'products'
-      );
-      productData.image = uploadResult.secure_url;
-      productData.cloudinary_public_id = uploadResult.public_id;
+    // Handle single or multiple image uploads
+    const uploaded = await uploadProductImages(req);
+    if (uploaded.length > 0) {
+      productData.images = uploaded.map((u) => u.secure_url);
+      productData.image = uploaded[0].secure_url;
+      productData.cloudinary_public_id = uploaded[0].public_id;
     }
 
     const product = await Product.create(productData);
@@ -151,16 +164,12 @@ const updateProduct = async (req, res) => {
     const Product = req.dbModels.Product;
     const productData = parseProductData(req);
 
-    // Handle image upload if present
-    if (req.file) {
-      const uploadResult = await uploadToCloudinary(
-        req.file.buffer, 
-        req.file.originalname, 
-        req.file.mimetype,
-        'products'
-      );
-      productData.image = uploadResult.secure_url;
-      productData.cloudinary_public_id = uploadResult.public_id;
+    // Handle single or multiple image uploads
+    const uploaded = await uploadProductImages(req);
+    if (uploaded.length > 0) {
+      productData.images = uploaded.map((u) => u.secure_url);
+      productData.image = uploaded[0].secure_url;
+      productData.cloudinary_public_id = uploaded[0].public_id;
     }
 
     const product = await Product.findByIdAndUpdate(req.params.id, productData, {

@@ -52,18 +52,18 @@ export default async function HomePage() {
       <HeroCarousel />
 
       {/* 2. Curated Categories + Occasion Quick Links */}
-      <section className="py-16 md:py-20 bg-warm-alabaster border-b border-silver-border">
+      <section className="py-10 md:py-14 lg:py-16 bg-warm-alabaster border-b border-silver-border">
         <div className="container mx-auto px-6">
-          <div className="text-center mb-10 md:mb-12">
-            <span className="text-xs uppercase tracking-[0.08em] text-brand-rose-deep font-semibold block mb-2">
+          <div className="text-center mb-6 md:mb-8">
+            <span className="text-xs uppercase tracking-[0.08em] text-brand-rose-deep font-semibold block mb-1.5">
               Curated Categories
             </span>
-            <h2 className="font-heading text-3xl md:text-5xl font-semibold text-brand-dark">
+            <h2 className="font-heading text-3xl md:text-4xl font-semibold text-brand-dark">
               Shop by Category
             </h2>
           </div>
 
-          <div className="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-6 gap-5 md:gap-8 mb-12">
+          <div className="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-6 gap-4 md:gap-6 mb-8">
             {categories.map((cat) => (
               <Link
                 key={cat.name}
@@ -109,14 +109,14 @@ export default async function HomePage() {
       </section>
 
       {/* 3. Trending Collection */}
-      <section className="py-16 md:py-24 bg-warm-alabaster">
+      <section className="py-10 md:py-14 lg:py-16 bg-warm-alabaster">
         <div className="container mx-auto px-6">
-          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4 mb-10">
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4 mb-6 md:mb-8">
             <div>
-              <span className="text-xs uppercase tracking-[0.08em] text-brand-rose-deep font-semibold block mb-2">
+              <span className="text-xs uppercase tracking-[0.08em] text-brand-rose-deep font-semibold block mb-1.5">
                 Curated For You
               </span>
-              <h2 className="font-heading text-3xl md:text-5xl font-semibold text-brand-dark">
+              <h2 className="font-heading text-3xl md:text-4xl font-semibold text-brand-dark">
                 Trending This Week
               </h2>
             </div>
@@ -140,14 +140,14 @@ export default async function HomePage() {
 
       {/* 5. Bestsellers (only shown when distinct products exist) */}
       {bestsellers.length > 0 && (
-        <section className="py-16 md:py-24 bg-warm-alabaster border-b border-silver-border">
+        <section className="py-10 md:py-14 lg:py-16 bg-warm-alabaster border-b border-silver-border">
           <div className="container mx-auto px-6">
-            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4 mb-10">
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4 mb-6 md:mb-8">
               <div>
-                <span className="text-xs uppercase tracking-[0.08em] text-brand-rose-deep font-semibold block mb-2">
+                <span className="text-xs uppercase tracking-[0.08em] text-brand-rose-deep font-semibold block mb-1.5">
                   Customer Favorites
                 </span>
-                <h2 className="font-heading text-3xl md:text-5xl font-semibold text-brand-dark">
+                <h2 className="font-heading text-3xl md:text-4xl font-semibold text-brand-dark">
                   Most Loved Bestsellers
                 </h2>
               </div>
@@ -171,12 +171,12 @@ export default async function HomePage() {
       <InMotionStories />
 
       {/* 7. Unified Craftsmanship & Unboxing Standard */}
-      <section className="py-16 md:py-24 bg-brand-cream border-b border-silver-border">
-        <div className="container mx-auto px-6 text-center mb-12">
-          <span className="text-xs tracking-[0.08em] uppercase font-semibold text-brand-rose-deep mb-2.5 block">
+      <section className="py-10 md:py-14 lg:py-16 bg-brand-cream border-b border-silver-border">
+        <div className="container mx-auto px-6 text-center mb-8 md:mb-10">
+          <span className="text-xs tracking-[0.08em] uppercase font-semibold text-brand-rose-deep mb-2 block">
             Artisanal Craftsmanship &amp; Packaging
           </span>
-          <h2 className="font-heading text-3xl md:text-5xl font-semibold text-brand-dark mb-3">
+          <h2 className="font-heading text-3xl md:text-4xl font-semibold text-brand-dark mb-2.5">
             The Niralisai Standard
           </h2>
           <p className="font-body text-sm md:text-base text-gray-600 max-w-2xl mx-auto">
@@ -233,7 +233,7 @@ export default async function HomePage() {
       </section>
 
       {/* 8. Newsletter Signup */}
-      <section className="bg-brand-teal py-16 md:py-20 relative overflow-hidden">
+      <section className="bg-brand-teal py-10 md:py-14 relative overflow-hidden">
         <div className="container mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-10 relative z-10">
           <div className="text-white text-center md:text-left flex flex-col gap-2">
             <h2 className="font-heading text-3xl md:text-4xl font-semibold">

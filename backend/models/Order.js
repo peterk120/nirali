@@ -24,7 +24,7 @@ const OrderSchema = new mongoose.Schema({
   total: { type: Number, required: true },
   paymentMethod: { 
     type: String, 
-    enum: ['card', 'upi', 'netbanking', 'cod', 'wallet'], 
+    enum: ['card', 'upi', 'netbanking', 'cod', 'wallet', 'razorpay', 'cashfree', 'phonepe', 'upi_manual'], 
     required: true 
   },
   paymentStatus: { 
@@ -63,10 +63,14 @@ const OrderSchema = new mongoose.Schema({
     phone: { type: String, required: true },
     email: { type: String, required: true }
   },
+  courierPartner: { type: String },
   trackingNumber: { type: String },
+  trackingUrl: { type: String },
   shippedAt: { type: Date },
   deliveredAt: { type: Date },
   estimatedDelivery: { type: Date },
+  giftNote: { type: String },
+  giftWrap: { type: Boolean, default: false },
   notes: { type: String },
   couponCode: { type: String },
   loyaltyPointsUsed: { type: Number, default: 0 },

@@ -19,9 +19,14 @@ router.get('/suggest', getSuggestions);
 router.get('/', getProducts);
 router.get('/:id', getProductById);
 
+const productUpload = upload.fields([
+  { name: 'image', maxCount: 1 },
+  { name: 'images', maxCount: 10 },
+]);
+
 // Protected routes (Admin only)
-router.post('/', protect, upload.single('image'), createProduct);
-router.put('/:id', protect, upload.single('image'), updateProduct);
+router.post('/', protect, productUpload, createProduct);
+router.put('/:id', protect, productUpload, updateProduct);
 router.delete('/:id', protect, deleteProduct);
 
 module.exports = router;

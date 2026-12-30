@@ -12,6 +12,14 @@ const ProductSchema = new mongoose.Schema({
     required: [true, 'Price is required'],
     min: [0, 'Price cannot be negative']
   },
+  originalPrice: {
+    type: Number,
+    min: [0, 'Original price cannot be negative']
+  },
+  material: {
+    type: String,
+    trim: true
+  },
   category: {
     type: String,
     required: [true, 'Category is required'],
@@ -36,6 +44,9 @@ const ProductSchema = new mongoose.Schema({
     type: String,
     required: [true, 'Image URL is required']
   },
+  images: [{
+    type: String
+  }],
   cloudinary_public_id: {
     type: String,
     trim: true

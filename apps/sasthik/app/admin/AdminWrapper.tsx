@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { Menu, X, Home, Calendar, Package, LifeBuoy, Archive, LogOut, ChevronRight, ShoppingBag, Users, ShieldCheck, Mail, BarChart3, Plus } from 'lucide-react';
+import { Menu, X, Home, Calendar, Package, LifeBuoy, Archive, LogOut, ChevronRight, ShoppingBag, Users, ShieldCheck, Mail, BarChart3, Plus, Settings, Tag, RotateCcw } from 'lucide-react';
 import { useAuthStore } from '@/lib/stores/authStore';
 
 // ─── Premium Sashti Styles ──────────────────────────────────────────────────
@@ -14,16 +14,16 @@ const wrapperStyles = `
   @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&display=swap');
 
   :root {
-    --brand-teal: #1A7A7A;
-    --brand-teal-light: rgba(26, 122, 122, 0.08);
-    --brand-rose-gold: #B76E79;
-    --brand-rose-gold-light: rgba(183, 110, 121, 0.12);
-    --ink: #111110;
-    --ink-60: #3d3b39;
-    --ink-30: #7a7673;
-    --surface: #f5f4f1;
-    --white: #ffffff;
-    --border: #e0dbd4;
+    --brand-teal: #0B3B2E;
+    --brand-teal-light: rgba(11, 59, 46, 0.08);
+    --brand-rose-gold: #9AA5B1;
+    --brand-rose-gold-light: rgba(154, 165, 177, 0.14);
+    --ink: #111C1A;
+    --ink-60: #3d4845;
+    --ink-30: #6b7673;
+    --surface: #FAF9F6;
+    --white: #FAF9F6;
+    --border: #DCE0E2;
     --sidebar-w: 272px;
   }
 
@@ -35,8 +35,11 @@ const wrapperStyles = `
 
   .aw-sidebar {
     position: fixed;
-    inset-y: 0;
+    top: 0;
+    bottom: 0;
     left: 0;
+    height: 100vh;
+    height: 100dvh;
     z-index: 40;
     width: var(--sidebar-w);
     background: var(--white);
@@ -110,14 +113,14 @@ const wrapperStyles = `
   .aw-nav-item {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.8rem 1rem;
+    gap: 0.7rem;
+    padding: 0.58rem 0.9rem;
     border-radius: 10px;
-    font-size: 0.95rem;
+    font-size: 0.875rem;
     font-weight: 600;
     color: var(--ink-60);
     text-decoration: none;
-    margin-bottom: 3px;
+    margin-bottom: 2px;
     transition: background 0.15s, color 0.15s;
     position: relative;
     cursor: pointer;
@@ -238,7 +241,7 @@ const wrapperStyles = `
   @media (max-width: 768px) {
     .aw-sidebar { transform: translateX(-100%); }
     .aw-sidebar.open { transform: translateX(0); }
-    .aw-content { margin-left: 0; }
+    .aw-content { margin-left: 0; padding-top: 3.75rem; }
   }
   @media (min-width: 769px) {
     .aw-sidebar { transform: translateX(0) !important; }
@@ -288,14 +291,18 @@ export default function AdminWrapper({ children }: { children: React.ReactNode }
   const allNavItems = [
     { name: 'Dashboard',   href: '/admin/dashboard',   icon: Home,         roles: ['admin', 'sales'] },
     { name: 'Orders',      href: '/admin/orders',      icon: ShoppingBag,  roles: ['admin', 'sales'] },
+    { name: 'Returns & Refunds', href: '/admin/returns', icon: RotateCcw,  roles: ['admin', 'sales'] },
     { name: 'Products',    href: '/admin/products',    icon: Package,      roles: ['admin', 'sales'] },
     { name: 'Add Product', href: '/admin/products/new', icon: Plus,         roles: ['admin', 'sales'] },
+    { name: 'Coupons',     href: '/admin/coupons',     icon: Tag,          roles: ['admin'] },
+    { name: 'Customers',   href: '/admin/customers',   icon: Users,        roles: ['admin', 'sales'] },
     { name: 'Subscribers', href: '/admin/subscribers', icon: Users,        roles: ['admin'] },
     { name: 'Send Email',  href: '/admin/send-email',  icon: Mail,         roles: ['admin'] },
     { name: 'Analytics',   href: '/admin/analytics',   icon: BarChart3,    roles: ['admin'] },
     { name: 'Manage Staff',href: '/admin/staff',       icon: ShieldCheck,  roles: ['admin'] },
     { name: 'Staff Activity', href: '/admin/activity', icon: Calendar,     roles: ['admin'] },
     { name: 'Bulk Upload', href: '/admin/bulk-upload', icon: Archive,      roles: ['admin', 'sales'] },
+    { name: 'Settings & Gateways', href: '/admin/settings', icon: Settings, roles: ['admin'] },
     { name: 'Support',     href: '/admin/support',     icon: LifeBuoy,     roles: ['admin'] },
   ];
 

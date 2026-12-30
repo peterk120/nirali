@@ -11,14 +11,13 @@ export const OrderInvoice: React.FC<OrderInvoiceProps> = ({ order }) => {
       {/* Header */}
       <div className="flex justify-between items-start border-b border-gray-100 pb-8 mb-8">
         <div>
-          <h1 className="text-3xl font-serif italic text-brand-dark mb-1">Sashti Sparkle</h1>
-          <p className="text-xs text-brand-rose-gold font-bold tracking-widest uppercase mb-4">Premium Imitation Jewellery</p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <p>123 Luxury Lane, Jewellery Hub</p>
-            <p>Chennai, Tamil Nadu - 600001</p>
-            <p>Phone: +91 98765 43210</p>
-            <p>Email: care@sasthisparkle.com</p>
-            <p>GSTIN: 33AAAAA0000A1Z5</p>
+          <h1 className="text-3xl font-serif italic text-brand-dark mb-1">Niralisai Jewels</h1>
+          <p className="text-xs text-brand-silver-deep font-bold tracking-widest uppercase mb-4">Artisanal Indian Jewellery</p>
+          <div className="text-xs text-gray-600 space-y-1">
+            <p>Shop No. 17, Kandhaswarna Shopping Mall</p>
+            <p>Fairlands, Salem, Tamil Nadu - 636016</p>
+            <p>Phone: +91 93426 61671</p>
+            <p>Email: niralisaijewels@gmail.com</p>
           </div>
         </div>
         <div className="text-right">
@@ -114,7 +113,7 @@ export const OrderInvoice: React.FC<OrderInvoiceProps> = ({ order }) => {
 
       {/* Footer */}
       <div className="border-t border-gray-100 pt-8 text-center">
-        <p className="text-sm font-bold text-brand-dark italic mb-1">Thank you for choosing Sashti Sparkle!</p>
+        <p className="text-sm font-bold text-brand-dark italic mb-1">Thank you for choosing Niralisai Jewels!</p>
         <p className="text-[10px] text-gray-400 uppercase tracking-[0.2em]">Authorized Signature • Online Generated Invoice</p>
         <div className="mt-6 flex justify-center gap-8 opacity-20 filter grayscale">
            {/* Placeholder for small icons/badges */}

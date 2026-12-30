@@ -83,6 +83,7 @@ export default function AdminProductsPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [userRole, setUserRole] = useState<string | undefined>(undefined);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [stockTab, setStockTab] = useState<'all' | 'low' | 'out'>('all');
   
   const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
 
@@ -111,7 +112,7 @@ export default function AdminProductsPage() {
               id: p._id,
               name: p.name,
               image: p.image || p.images?.[0]?.url,
-              sku: p.sku || 'SKU-001',
+              sku: p.attributes?.sku || p.sku || '—',
               price: p.price || 0,
               stock: p.stock || 0,
               category: p.category || 'Jewellery',
@@ -156,6 +157,12 @@ export default function AdminProductsPage() {
     }
   };
 
+  const filteredProducts = products.filter((p) => {
+    if (stockTab === 'low') return p.stock > 0 && p.stock <= 5;
+    if (stockTab === 'out') return p.stock <= 0;
+    return true;
+  });
+
   if (authLoading || loading) return <AdminWrapper><div>Loading Sashti Inventory...</div></AdminWrapper>;
 
   return (
@@ -171,21 +178,47 @@ export default function AdminProductsPage() {
             
             <div className="stat-cards">
                <div className="stat-card">
-                  <div className="text-xs font-bold uppercase text-gray-400 mb-1">Total Pieces</div>
-                  <div className="stat-value">{products.length}</div>
+                  <div className="text-xs font-bold uppercase text-gray-500 mb-1">Total Pieces</div>
+                  <div className="stat-value tabular-nums">{products.length}</div>
                </div>
                <div className="stat-card">
-                  <div className="text-xs font-bold uppercase text-gray-400 mb-1">Low Stock</div>
-                  <div className="stat-value text-brand-rose">{products.filter(p => p.stock < 5).length}</div>
+                  <div className="text-xs font-bold uppercase text-gray-500 mb-1">Low Stock (&le;5)</div>
+                  <div className="stat-value text-amber-700 tabular-nums">{products.filter(p => p.stock > 0 && p.stock <= 5).length}</div>
                </div>
+               <div className="stat-card">
+                  <div className="text-xs font-bold uppercase text-gray-500 mb-1">In Crafting (0)</div>
+                  <div className="stat-value text-brand-silver-deep tabular-nums">{products.filter(p => p.stock <= 0).length}</div>
+               </div>
+            </div>
+
+            {/* Quick Inventory Alert Tabs */}
+            <div className="flex flex-wrap gap-2 mb-5">
+              {[
+                { id: 'all', label: `All (${products.length})` },
+                { id: 'low', label: `Low Stock (${products.filter(p => p.stock > 0 && p.stock <= 5).length})` },
+                { id: 'out', label: `In Crafting (${products.filter(p => p.stock <= 0).length})` },
+              ].map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setStockTab(t.id as any)}
+                  className={`px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-[0.08em] border transition-colors ${
+                    stockTab === t.id
+                      ? 'bg-brand-emerald text-white border-brand-emerald'
+                      : 'bg-warm-alabaster text-brand-dark border-silver-border hover:border-brand-emerald'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
             </div>
 
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
                <ProductTable 
-                 products={products} 
+                 products={filteredProducts} 
                  selectedIds={selectedIds}
                  userRole={userRole}
-                 onSelectAll={(s) => setSelectedIds(s ? products.map(p => p.id) : [])}
+                 onSelectAll={(s) => setSelectedIds(s ? filteredProducts.map(p => p.id) : [])}
                  onSelectProduct={(id, s) => setSelectedIds(s ? [...selectedIds, id] : selectedIds.filter(x => x !== id))}
                  onEdit={handleEdit}
                  onDelete={handleDelete}

@@ -20,7 +20,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { Order, OrderStatus } from '@nirali-sai/types';
-import { getOrderByIdAdmin, updateOrderStatus, verifyOrderPayment } from '@/lib/api';
+import { getOrderByIdAdmin, updateOrderStatus, verifyOrderPayment, getAdminStoreSettings, CourierPartnerConfig } from '@/lib/api';
 import { formatDate, formatPrice } from '@nirali-sai/utils';
 import toast from 'react-hot-toast';
 import { OrderInvoice } from '@/components/admin/OrderInvoice';
@@ -43,6 +43,11 @@ export default function OrderDetailsPage() {
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
   const [verifying, setVerifying] = useState(false);
+  const [couriers, setCouriers] = useState<CourierPartnerConfig[]>([]);
+  const [dispatchCourier, setDispatchCourier] = useState('');
+  const [dispatchAwb, setDispatchAwb] = useState('');
+  const [dispatchEta, setDispatchEta] = useState('');
+  const [savingDispatch, setSavingDispatch] = useState(false);
   
   const invoiceRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLDivElement>(null);
@@ -52,7 +57,13 @@ export default function OrderDetailsPage() {
     try {
       const response = await getOrderByIdAdmin(id);
       if (response.success && response.data) {
-        setOrder(response.data);
+        const ord = response.data as any;
+        setOrder(ord);
+        setDispatchCourier(ord.courierPartner || '');
+        setDispatchAwb(ord.trackingNumber || '');
+        if (ord.estimatedDelivery) {
+          setDispatchEta(new Date(ord.estimatedDelivery).toISOString().split('T')[0]);
+        }
       } else {
         toast.error(response.error?.message || 'Order not found');
         router.push('/admin/orders');
@@ -66,7 +77,62 @@ export default function OrderDetailsPage() {
 
   useEffect(() => {
     fetchOrder();
+    getAdminStoreSettings().then((res) => {
+      if (res.success && res.data?.courierPartners) {
+        setCouriers(res.data.courierPartners.filter((c) => c.isActive));
+      }
+    });
   }, [id]);
+
+  const handleSaveDispatch = async (markShipped: boolean) => {
+    if (!dispatchCourier || !dispatchAwb.trim()) {
+      toast.error('Select a courier partner and enter AWB / Tracking Number');
+      return;
+    }
+    setSavingDispatch(true);
+    try {
+      const selectedCourier = couriers.find((c) => c.name === dispatchCourier || c.id === dispatchCourier);
+      const builtUrl = selectedCourier?.trackingUrlTemplate
+        ? selectedCourier.trackingUrlTemplate.replace('{awb}', dispatchAwb.trim())
+        : '';
+
+      const response = await updateOrderStatus(id, {
+        status: markShipped ? 'shipped' : order?.status,
+        courierPartner: selectedCourier?.name || dispatchCourier,
+        trackingNumber: dispatchAwb.trim(),
+        trackingUrl: builtUrl,
+        estimatedDelivery: dispatchEta || undefined,
+        message: markShipped
+          ? `Shipped via ${selectedCourier?.name || dispatchCourier} (AWB: ${dispatchAwb.trim()})`
+          : `Tracking updated: ${selectedCourier?.name || dispatchCourier} (${dispatchAwb.trim()})`,
+      });
+
+      if (response.success && response.data) {
+        setOrder(response.data);
+        toast.success(markShipped ? 'Order dispatched & marked Shipped!' : 'Tracking details saved!');
+      } else {
+        toast.error(response.error?.message || 'Failed to update tracking');
+      }
+    } finally {
+      setSavingDispatch(false);
+    }
+  };
+
+  const handleWhatsAppTracking = () => {
+    if (!order) return;
+    const rawPhone = (order.shippingAddress?.phone || '').replace(/\D/g, '');
+    const phone = rawPhone.length === 10 ? `91${rawPhone}` : rawPhone;
+    const ordAny = order as any;
+    const trackPageUrl = `${window.location.origin}/track-order`;
+    const msg = encodeURIComponent(
+      `Hi ${order.shippingAddress?.firstName || ''}, your Niralisai Jewels order #${order.orderNumber} is ${order.status.toUpperCase()}.${
+        ordAny.courierPartner ? `\nCourier: ${ordAny.courierPartner}` : ''
+      }${ordAny.trackingNumber ? `\nAWB / Tracking No: ${ordAny.trackingNumber}` : ''}${
+        ordAny.trackingUrl ? `\nTrack Courier: ${ordAny.trackingUrl}` : ''
+      }\nTrack anytime: ${trackPageUrl}`
+    );
+    window.open(`https://wa.me/${phone}?text=${msg}`, '_blank', 'noopener,noreferrer');
+  };
 
   const handleStatusUpdate = async (status: string) => {
     setUpdating(true);
@@ -243,6 +309,103 @@ export default function OrderDetailsPage() {
                 );
               })}
            </div>
+        </div>
+
+        {/* Courier Partner & AWB Dispatch Card */}
+        <div className="bg-warm-alabaster border border-silver-border rounded-2xl p-6 md:p-8 mb-8">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+            <div>
+              <h3 className="font-heading text-2xl font-semibold text-brand-dark flex items-center gap-2.5">
+                <Truck size={22} className="text-brand-emerald" /> Courier Dispatch &amp; AWB Tracking
+              </h3>
+              <p className="text-xs text-gray-600 mt-1">
+                Assign a courier partner from your Settings &amp; notify the customer via WhatsApp.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleWhatsAppTracking}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-brand-emerald text-white text-xs font-semibold uppercase tracking-[0.08em] hover:bg-brand-emerald-dark transition-colors self-start md:self-auto"
+            >
+              <ExternalLink size={14} /> Send Tracking on WhatsApp
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+            <div>
+              <label className="text-[11px] uppercase tracking-[0.08em] font-semibold text-gray-600 block mb-1.5">
+                Courier Partner
+              </label>
+              <select
+                value={dispatchCourier}
+                onChange={(e) => setDispatchCourier(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-silver-border bg-brand-cream text-sm text-brand-dark"
+              >
+                <option value="">Select Courier Partner...</option>
+                {couriers.map((c) => (
+                  <option key={c.id} value={c.name}>
+                    {c.name} ({c.estimatedDays})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="text-[11px] uppercase tracking-[0.08em] font-semibold text-gray-600 block mb-1.5">
+                AWB / Tracking Number
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. DEL123456789"
+                value={dispatchAwb}
+                onChange={(e) => setDispatchAwb(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-silver-border bg-brand-cream text-sm text-brand-dark tabular-nums"
+              />
+            </div>
+            <div>
+              <label className="text-[11px] uppercase tracking-[0.08em] font-semibold text-gray-600 block mb-1.5">
+                Estimated Delivery Date
+              </label>
+              <input
+                type="date"
+                value={dispatchEta}
+                onChange={(e) => setDispatchEta(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-silver-border bg-brand-cream text-sm text-brand-dark"
+              />
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={savingDispatch}
+                onClick={() => handleSaveDispatch(false)}
+                className="flex-1 px-4 py-2.5 rounded-full border border-brand-dark text-brand-dark text-xs font-semibold uppercase tracking-[0.08em] hover:bg-brand-dark hover:text-white transition-colors disabled:opacity-50"
+              >
+                Save AWB
+              </button>
+              <button
+                type="button"
+                disabled={savingDispatch}
+                onClick={() => handleSaveDispatch(true)}
+                className="flex-1 px-4 py-2.5 rounded-full bg-brand-emerald text-white text-xs font-semibold uppercase tracking-[0.08em] hover:bg-brand-emerald-dark transition-colors disabled:opacity-50"
+              >
+                Mark Shipped
+              </button>
+            </div>
+          </div>
+
+          {((order as any).giftNote || (order as any).giftWrap) && (
+            <div className="mt-5 p-4 rounded-xl bg-brand-cream border border-silver-border flex flex-wrap items-center gap-4">
+              {(order as any).giftWrap && (
+                <span className="px-3 py-1 rounded-full bg-emerald-light text-brand-emerald text-xs font-semibold uppercase tracking-[0.08em]">
+                  Velvet Gift Wrap Requested
+                </span>
+              )}
+              {(order as any).giftNote && (
+                <p className="text-xs text-brand-dark">
+                  <strong>Gift Note:</strong> &ldquo;{(order as any).giftNote}&rdquo;
+                </p>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">

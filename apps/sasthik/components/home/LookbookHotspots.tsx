@@ -72,12 +72,12 @@ export default function LookbookHotspots() {
   };
 
   return (
-    <section className="py-16 md:py-24 bg-brand-cream border-y border-silver-border">
+    <section className="py-10 md:py-14 lg:py-16 bg-brand-cream border-y border-silver-border">
       <div className="container mx-auto px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          {/* Left: Uncropped Portrait Frame showing full Haar & Jhumkas */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          {/* Left: Uncropped Portrait Frame capped so it fits inside laptop viewport */}
           <div className="lg:col-span-6 flex justify-center">
-            <div className="relative w-full max-w-md rounded-2xl overflow-hidden border border-silver-border bg-warm-alabaster">
+            <div className="relative w-full max-w-[320px] sm:max-w-[360px] lg:max-w-[380px] rounded-2xl overflow-hidden border border-silver-border bg-warm-alabaster">
               <Image
                 src="/img/Complete_Bridal_Sets.jpeg"
                 alt="Bridal portrait lookbook with interactive jewellery hotspots"

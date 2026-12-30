@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
@@ -36,9 +36,14 @@ export default function Navbar() {
   const [suggestions, setSuggestions] = useState<any[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const { isLoggedIn, user, logout } = useAuthStore();
   const { items: wishlistItems, fetchWishlist } = useWishlistStore();
   const { items: cartItems, fetchCart, openDrawer } = useCartStore();
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
   
   const pathname = usePathname();
   const isAdminPath = pathname?.startsWith('/admin');
@@ -134,7 +139,7 @@ export default function Navbar() {
   return (
     <header className="w-full z-50 bg-warm-alabaster">
       {/* ── ROW 1: Utility Bar (Desktop Only) ── */}
-      <div className="border-b border-gray-100 py-2 px-6 md:px-12 bg-brand-cream/60 hidden md:block">
+      <div className="border-b border-gray-100 py-1.5 px-6 md:px-12 bg-brand-cream/60 hidden md:block">
         <div className="max-w-7xl mx-auto flex justify-between items-center text-xs font-body text-gray-700">
           <div className="flex gap-6 items-center">
             <a href="tel:9342661671" className="flex items-center gap-1.5 hover:text-brand-teal font-medium transition-colors"><Phone size={13} className="text-brand-teal" /> +91 93426 61671</a>
@@ -143,12 +148,12 @@ export default function Navbar() {
             </a>
           </div>
           <div className="flex gap-6 items-center">
-            <Link href={"/orders" as any} className="flex items-center gap-1.5 hover:text-brand-teal font-medium transition-colors">
+            <Link href={"/track-order" as any} className="flex items-center gap-1.5 hover:text-brand-teal font-medium transition-colors">
               <Truck size={13} className="text-brand-teal" /> Track Order
             </Link>
             
             {/* Account Section */}
-            {isLoggedIn ? (
+            {mounted && isLoggedIn ? (
               <div className="relative group/account">
                 <button className="flex items-center gap-2 text-brand-dark hover:text-brand-teal transition-colors py-1">
                   <div className="w-6 h-6 rounded-full bg-teal-light flex items-center justify-center border border-teal-medium">
@@ -160,7 +165,7 @@ export default function Navbar() {
 
                 {/* Profile Dropdown */}
                 <div className="absolute right-0 top-full pt-3 z-[100] opacity-0 invisible group-hover/account:opacity-100 group-hover/account:visible transition-all duration-300 transform translate-y-2 group-hover/account:translate-y-0">
-                  <div className="w-56 bg-white shadow-luxury rounded-xl border border-teal-light overflow-hidden">
+                  <div className="w-56 bg-warm-alabaster shadow-luxury rounded-xl border border-silver-border overflow-hidden">
                     <div className="p-4 bg-teal-light/20 border-b border-teal-light">
                       <p className="text-[10px] text-gray-500 uppercase tracking-widest mb-1">Welcome back,</p>
                       <p className="text-sm font-heading text-brand-dark truncate">{user?.name}</p>
@@ -205,8 +210,8 @@ export default function Navbar() {
             )}
 
             <Link href={"/wishlist" as any} className="flex items-center gap-1.5 font-medium text-gray-700 hover:text-brand-teal transition-colors border-l border-gray-200 pl-6">
-              <Heart size={14} className={wishlistItems.length > 0 ? "fill-brand-rose-gold text-brand-rose-gold" : "text-brand-rose-deep"} />
-              Wishlist ({wishlistItems.length})
+              <Heart size={14} className={mounted && wishlistItems.length > 0 ? "fill-brand-rose-gold text-brand-rose-gold" : "text-brand-rose-deep"} />
+              Wishlist ({mounted ? wishlistItems.length : 0})
             </Link>
             <button
               type="button"
@@ -216,7 +221,7 @@ export default function Navbar() {
             >
               <div className="relative">
                 <ShoppingBag size={14} className="text-brand-teal" />
-                {cartItems.length > 0 && (
+                {mounted && cartItems.length > 0 && (
                   <span className="absolute -top-1.5 -right-2 bg-brand-rose-deep text-white text-[10px] font-bold min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center">
                     {cartItems.length}
                   </span>
@@ -229,7 +234,7 @@ export default function Navbar() {
       </div>
 
       {/* ── ROW 2: Logo & Search (Sticky Frosted Minimal Header on scroll) ── */}
-      <div className={`px-4 md:px-12 transition-colors duration-300 ${scrolled ? 'fixed top-0 left-0 right-0 py-2.5 bg-[#FAF9F6]/95 backdrop-blur-sm border-b border-silver-border z-50' : 'relative py-3.5 md:py-4 bg-warm-alabaster border-b border-silver-border'}`}>
+      <div className={`px-4 md:px-12 transition-colors duration-300 ${scrolled ? 'fixed top-0 left-0 right-0 py-2 bg-[#FAF9F6]/95 backdrop-blur-sm border-b border-silver-border z-50' : 'relative py-2.5 md:py-3 bg-warm-alabaster border-b border-silver-border'}`}>
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4 md:gap-16">
           
           {/* Mobile Menu Trigger */}
@@ -287,7 +292,7 @@ export default function Navbar() {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 10 }}
-                    className="absolute top-full left-0 right-0 mt-3 bg-white shadow-2xl rounded-2xl border border-teal-light overflow-hidden z-50 p-2"
+                    className="absolute top-full left-0 right-0 mt-3 bg-warm-alabaster shadow-2xl rounded-2xl border border-silver-border overflow-hidden z-50 p-2"
                   >
                     <div className="px-4 py-2 border-b border-teal-light flex justify-between items-center bg-teal-light/20">
                       <span className="text-[10px] uppercase tracking-widest text-brand-teal font-bold">Suggested Treasures</span>
@@ -360,7 +365,7 @@ export default function Navbar() {
               className="text-brand-teal relative p-1"
             >
               <ShoppingBag size={22} />
-              {cartItems.length > 0 && (
+              {mounted && cartItems.length > 0 && (
                 <span className="absolute -top-1 -right-1 bg-brand-rose-deep text-white text-[8px] w-3.5 h-3.5 rounded-full flex items-center justify-center font-bold">
                   {cartItems.length}
                 </span>
@@ -403,7 +408,7 @@ export default function Navbar() {
       </div>
 
       {/* ── ROW 3: Mega Menu Bar (Desktop Only) ── */}
-      <nav className="hidden md:block py-1.5 bg-warm-alabaster border-b border-silver-border">
+      <nav className="hidden md:block py-1 bg-warm-alabaster border-b border-silver-border">
         <div className="max-w-7xl mx-auto px-6 flex justify-center items-center gap-7 lg:gap-9">
           {navItems.map((item) => (
             <div 
@@ -489,7 +494,7 @@ export default function Navbar() {
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="fixed inset-y-0 left-0 w-[85%] max-w-sm bg-white z-[110] md:hidden flex flex-col shadow-2xl"
+              className="fixed inset-y-0 left-0 w-[85%] max-w-sm bg-warm-alabaster z-[110] md:hidden flex flex-col shadow-2xl"
             >
               <div className="p-6 border-b border-teal-light flex justify-between items-center bg-teal-light/20">
                 <div className="flex items-center gap-2">
@@ -536,7 +541,7 @@ export default function Navbar() {
               </div>
 
               <div className="p-6 border-t border-teal-light bg-teal-light/10">
-                {isLoggedIn ? (
+                {mounted && isLoggedIn ? (
                   <div className="flex flex-col gap-1">
                     <p className="px-4 text-[10px] font-body text-gray-500 uppercase tracking-widest mb-3">My Account</p>
                     {[

@@ -18,7 +18,10 @@ const createOrder = async (req, res) => {
       discount,
       total,
       couponCode,
-      notes
+      notes,
+      giftNote,
+      giftWrap,
+      courierPartner
     } = req.body;
 
     const userId = req.user.id;
@@ -46,6 +49,9 @@ const createOrder = async (req, res) => {
       billingAddress: billingAddress || shippingAddress,
       couponCode,
       notes,
+      giftNote,
+      giftWrap,
+      courierPartner,
       status: 'pending',
       paymentStatus: 'pending',
       history: [{
@@ -219,7 +225,15 @@ const updateOrderStatus = async (req, res) => {
   try {
     const Order = req.dbModels.Order;
     const { id } = req.params;
-    const { status, message, updatedBy } = req.body;
+    const {
+      status,
+      message,
+      updatedBy,
+      courierPartner,
+      trackingNumber,
+      trackingUrl,
+      estimatedDelivery,
+    } = req.body;
 
     const order = await Order.findById(id);
 
@@ -231,13 +245,20 @@ const updateOrderStatus = async (req, res) => {
       });
     }
 
-    order.status = status;
-    order.history.push({
-      status,
-      timestamp: new Date(),
-      message: message || `Status updated to ${status}`,
-      updatedBy: updatedBy || 'Admin'
-    });
+    if (status) {
+      order.status = status;
+      order.history.push({
+        status,
+        timestamp: new Date(),
+        message: message || `Status updated to ${status}`,
+        updatedBy: updatedBy || 'Admin'
+      });
+    }
+
+    if (courierPartner !== undefined) order.courierPartner = courierPartner;
+    if (trackingNumber !== undefined) order.trackingNumber = trackingNumber;
+    if (trackingUrl !== undefined) order.trackingUrl = trackingUrl;
+    if (estimatedDelivery) order.estimatedDelivery = new Date(estimatedDelivery);
 
     if (status === 'shipped') {
       order.shippedAt = new Date();
@@ -352,6 +373,68 @@ const bulkUpdateStatus = async (req, res) => {
   }
 };
 
+const trackOrderPublic = async (req, res) => {
+  try {
+    const Order = req.dbModels.Order;
+    const rawOrder = (req.query.orderNumber || '').toString().trim().replace(/^#/, '');
+    const rawContact = (req.query.contact || '').toString().trim().toLowerCase();
+
+    if (!rawOrder || !rawContact) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please enter both Order Number and Email or Phone number',
+      });
+    }
+
+    const order = await Order.findOne({
+      orderNumber: { $regex: new RegExp(`^${rawOrder}$`, 'i') },
+    });
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: 'No order found with that Order Number',
+      });
+    }
+
+    const phone = (order.shippingAddress?.phone || '').replace(/\D/g, '');
+    const contactDigits = rawContact.replace(/\D/g, '');
+    const email = (order.shippingAddress?.email || '').toLowerCase();
+
+    const matchesEmail = email && email === rawContact;
+    const matchesPhone = contactDigits.length >= 6 && phone.endsWith(contactDigits.slice(-10));
+
+    if (!matchesEmail && !matchesPhone) {
+      return res.status(403).json({
+        success: false,
+        message: 'Order number does not match the provided phone or email',
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      data: {
+        orderNumber: order.orderNumber,
+        status: order.status,
+        paymentStatus: order.paymentStatus,
+        paymentMethod: order.paymentMethod,
+        courierPartner: order.courierPartner,
+        trackingNumber: order.trackingNumber,
+        trackingUrl: order.trackingUrl,
+        estimatedDelivery: order.estimatedDelivery,
+        shippedAt: order.shippedAt,
+        deliveredAt: order.deliveredAt,
+        createdAt: order.createdAt,
+        total: order.total,
+        items: order.items,
+        history: order.history,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 module.exports = {
   createOrder,
   getMyOrders,
@@ -359,5 +442,6 @@ module.exports = {
   getOrderById,
   updateOrderStatus,
   verifyPayment,
-  bulkUpdateStatus
+  bulkUpdateStatus,
+  trackOrderPublic
 };

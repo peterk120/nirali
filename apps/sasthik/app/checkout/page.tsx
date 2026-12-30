@@ -11,7 +11,12 @@ import {
 import { useCartStore } from '@/lib/stores/cartStore';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { toast } from 'react-hot-toast';
-import { createOrder as apiCreateOrder } from '@/lib/api';
+import {
+  createOrder as apiCreateOrder,
+  getPublicStoreSettings,
+  CourierPartnerConfig,
+  PaymentGatewayConfig,
+} from '@/lib/api';
 import { useRouter } from 'next/navigation';
 
 const steps = ['Details', 'Delivery', 'Payment'];
@@ -23,9 +28,39 @@ export default function CheckoutPage() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
+  const [couriers, setCouriers] = useState<CourierPartnerConfig[]>([]);
+  const [gateways, setGateways] = useState<PaymentGatewayConfig[]>([]);
+  const [freeThreshold, setFreeThreshold] = useState(499);
+  const [defaultShipping, setDefaultShipping] = useState(99);
+  const [selectedCourier, setSelectedCourier] = useState<string>('');
+  const [selectedPayment, setSelectedPayment] = useState<string>('cod');
+
+  useEffect(() => {
+    getPublicStoreSettings().then((res) => {
+      if (res.success && res.data) {
+        const activeCouriers = res.data.courierPartners || [];
+        const activeGateways = res.data.paymentGateways || [];
+        setCouriers(activeCouriers);
+        setGateways(activeGateways);
+        if (res.data.shippingConfig) {
+          setFreeThreshold(res.data.shippingConfig.freeShippingThreshold ?? 499);
+          setDefaultShipping(res.data.shippingConfig.defaultShippingCost ?? 99);
+        }
+        if (activeCouriers.length > 0) {
+          setSelectedCourier(activeCouriers[0].name);
+        }
+        if (activeGateways.length > 0) {
+          setSelectedPayment(activeGateways[0].provider);
+        }
+      }
+    });
+  }, []);
+
+  const selectedCourierObj = couriers.find((c) => c.name === selectedCourier);
   const subtotal = cartItems.reduce((total, item) => total + (item.price || 0) * item.quantity, 0);
   const discount = subtotal * 0.1;
-  const shipping = subtotal > 999 ? 0 : 99;
+  const baseCourierCost = selectedCourierObj ? selectedCourierObj.baseRate : defaultShipping;
+  const shipping = subtotal >= freeThreshold && baseCourierCost === 0 ? 0 : subtotal >= freeThreshold ? baseCourierCost : baseCourierCost || defaultShipping;
   const total = subtotal - discount + shipping;
 
   const [formData, setFormData] = useState({
@@ -137,7 +172,8 @@ export default function CheckoutPage() {
         shippingCost: shipping,
         discount,
         total,
-        paymentMethod: 'cod', // Default to COD for now as per UI
+        paymentMethod: selectedPayment || 'cod',
+        courierPartner: selectedCourier || undefined,
         shippingAddress: {
           firstName: formData.firstName,
           lastName: formData.lastName,
@@ -328,27 +364,47 @@ export default function CheckoutPage() {
 
               {step === 2 && (
                 <motion.div key="step2" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }}>
-                   <h2 className="font-heading text-3xl font-semibold text-brand-dark mb-6 text-left">Choose Delivery Method</h2>
-                   <div className="flex flex-col gap-5">
-                      <div className="p-6 border border-brand-teal rounded-2xl bg-brand-cream flex justify-between items-center cursor-pointer">
-                         <div className="flex items-center gap-4">
+                   <h2 className="font-heading text-3xl font-semibold text-brand-dark mb-6 text-left">Choose Delivery Partner</h2>
+                   <div className="flex flex-col gap-4">
+                      {couriers.length > 0 ? (
+                        couriers.map((c) => {
+                          const isSelected = selectedCourier === c.name;
+                          return (
+                            <div
+                              key={c.id}
+                              onClick={() => setSelectedCourier(c.name)}
+                              className={`p-5 border rounded-2xl flex justify-between items-center cursor-pointer transition-colors ${
+                                isSelected ? 'border-brand-teal bg-brand-cream' : 'border-champagne-border bg-warm-alabaster'
+                              }`}
+                            >
+                              <div className="flex items-center gap-4">
+                                <Truck size={20} className={isSelected ? 'text-brand-teal' : 'text-gray-500'} />
+                                <div className="text-left">
+                                  <p className="text-sm font-semibold text-brand-dark">
+                                    {c.name}{' '}
+                                    <span className="text-xs font-medium text-brand-teal-dark tabular-nums">
+                                      ({c.baseRate === 0 ? 'Complimentary' : `₹${c.baseRate}`})
+                                    </span>
+                                  </p>
+                                  <p className="text-xs text-gray-600">Estimated delivery: {c.estimatedDays}</p>
+                                </div>
+                              </div>
+                              <div className={`w-5 h-5 rounded-full border-2 ${isSelected ? 'border-brand-teal border-[6px]' : 'border-champagne-border'}`} />
+                            </div>
+                          );
+                        })
+                      ) : (
+                        <div className="p-6 border border-brand-teal rounded-2xl bg-brand-cream flex justify-between items-center">
+                          <div className="flex items-center gap-4">
                             <Truck size={22} className="text-brand-teal" />
                             <div className="text-left">
-                               <p className="text-sm font-semibold text-brand-dark">Complimentary Insured Delivery</p>
-                               <p className="text-xs text-gray-600">Delivered within 3–5 business days in velvet keepsake packaging</p>
+                              <p className="text-sm font-semibold text-brand-dark">Complimentary Insured Delivery</p>
+                              <p className="text-xs text-gray-600">Delivered within 3–5 business days in velvet keepsake packaging</p>
                             </div>
-                         </div>
-                         <CheckCircle2 size={22} className="text-brand-teal" />
-                      </div>
-                      <div className="p-6 border border-champagne-border rounded-2xl bg-brand-cream/50 flex justify-between items-center opacity-60">
-                         <div className="flex items-center gap-4">
-                            <Truck size={22} className="text-gray-500" />
-                            <div className="text-left">
-                               <p className="text-sm font-semibold text-gray-600 tabular-nums">Express Air Dispatch (+₹149)</p>
-                               <p className="text-xs text-gray-500">Delivered within 24–48 hours (Currently unavailable)</p>
-                            </div>
-                         </div>
-                      </div>
+                          </div>
+                          <CheckCircle2 size={22} className="text-brand-teal" />
+                        </div>
+                      )}
                    </div>
                 </motion.div>
               )}
@@ -357,19 +413,35 @@ export default function CheckoutPage() {
                 <motion.div key="step3" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }}>
                    <h2 className="font-heading text-3xl font-semibold text-brand-dark mb-6 text-left">Select Payment Method</h2>
                    <div className="flex flex-col gap-4">
-                      {[
-                        { id: 'upi', name: 'UPI / PhonePe / Google Pay', icon: CreditCard },
-                        { id: 'card', name: 'Credit / Debit Card', icon: CreditCard },
-                        { id: 'cod', name: 'Cash on Delivery', icon: Truck },
-                      ].map((p, i) => (
-                        <div key={p.id} className={`p-5 border rounded-2xl flex justify-between items-center cursor-pointer ${i === 0 ? 'border-brand-teal bg-brand-cream' : 'border-champagne-border bg-warm-alabaster'}`}>
-                           <div className="flex items-center gap-4 text-left">
-                              <p.icon size={20} className={i === 0 ? 'text-brand-teal' : 'text-gray-500'} />
-                              <p className="text-sm font-semibold text-brand-dark">{p.name}</p>
-                           </div>
-                           <div className={`w-5 h-5 rounded-full border-2 ${i === 0 ? 'border-brand-teal border-[6px]' : 'border-champagne-border'}`} />
-                        </div>
-                      ))}
+                      {(gateways.length > 0
+                        ? gateways
+                        : [
+                            { id: 'upi', provider: 'upi_manual', label: 'UPI / PhonePe / Google Pay', description: 'Instant UPI payment' },
+                            { id: 'razorpay', provider: 'razorpay', label: 'Credit / Debit Card & Netbanking', description: 'Secured checkout' },
+                            { id: 'cod', provider: 'cod', label: 'Cash on Delivery (COD)', description: 'Pay on delivery' },
+                          ]
+                      ).map((g) => {
+                        const isSelected = selectedPayment === g.provider;
+                        const Icon = g.provider === 'cod' ? Truck : CreditCard;
+                        return (
+                          <div
+                            key={g.id}
+                            onClick={() => setSelectedPayment(g.provider)}
+                            className={`p-5 border rounded-2xl flex justify-between items-center cursor-pointer transition-colors ${
+                              isSelected ? 'border-brand-teal bg-brand-cream' : 'border-champagne-border bg-warm-alabaster'
+                            }`}
+                          >
+                            <div className="flex items-center gap-4 text-left">
+                              <Icon size={20} className={isSelected ? 'text-brand-teal' : 'text-gray-500'} />
+                              <div>
+                                <p className="text-sm font-semibold text-brand-dark">{g.label}</p>
+                                {g.description && <p className="text-xs text-gray-600">{g.description}</p>}
+                              </div>
+                            </div>
+                            <div className={`w-5 h-5 rounded-full border-2 ${isSelected ? 'border-brand-teal border-[6px]' : 'border-champagne-border'}`} />
+                          </div>
+                        );
+                      })}
                       
                       <div className="mt-4 bg-rose-light p-5 rounded-2xl border border-rose-medium flex items-start gap-4">
                          <Info size={18} className="text-brand-rose-deep mt-0.5 shrink-0" />

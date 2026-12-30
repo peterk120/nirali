@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -38,14 +38,19 @@ export default function ProductCard({
 }: ProductCardProps) {
   const router = useRouter();
   const [isHovered, setIsHovered] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const [heartPulse, setHeartPulse] = useState(false);
   const [bagPulse, setBagPulse] = useState(false);
   const { items: wishlistItems, addItem: addToWishlist, removeItem: removeFromWishlist } = useWishlistStore();
   const { addItem: addToCart, openDrawer } = useCartStore();
   const { openQuickView } = useQuickViewStore();
 
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const productId = id || _id || '';
-  const isWishlisted = wishlistItems.some(item => item.productId === productId);
+  const isWishlisted = mounted && wishlistItems.some(item => item.productId === productId);
   const discount = originalPrice && originalPrice > price ? Math.round(((originalPrice - price) / originalPrice) * 100) : 0;
   const isOutOfStock = stock !== undefined && stock <= 0;
 
@@ -129,8 +134,8 @@ export default function ProductCard({
       }}
       onMouseLeave={() => setIsHovered(false)}
     >
-      {/* Image Area (Zero-CLS aspect-[4/5]) */}
-      <div className="aspect-[4/5] relative overflow-hidden bg-brand-cream border-b border-silver-border">
+      {/* Image Area (Compact Zero-CLS aspect) */}
+      <div className="aspect-square md:aspect-[4/4.5] relative overflow-hidden bg-brand-cream border-b border-silver-border">
         {/* Badges */}
         <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
           {isNew && (
@@ -232,7 +237,7 @@ export default function ProductCard({
       </div>
 
       {/* Info Area */}
-      <div className="p-4 md:p-5 flex flex-col gap-1.5 flex-grow text-left">
+      <div className="p-3.5 md:p-4 flex flex-col gap-1 flex-grow text-left">
         {/* Chips & Stock */}
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex gap-1.5 flex-wrap">
@@ -271,7 +276,7 @@ export default function ProductCard({
         </p>
 
         {description && (
-          <p className="text-xs text-gray-600 font-body line-clamp-2 leading-relaxed mt-0.5">
+          <p className="hidden sm:line-clamp-1 text-xs text-gray-600 font-body leading-relaxed mt-0.5">
             {description}
           </p>
         )}

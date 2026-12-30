@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useState } from 'react';
 import Image from 'next/image';
@@ -68,9 +68,9 @@ export default function InMotionStories() {
   };
 
   return (
-    <section className="py-16 md:py-20 bg-warm-alabaster border-b border-silver-border">
+    <section className="py-10 md:py-14 bg-warm-alabaster border-b border-silver-border">
       <div className="container mx-auto px-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6 md:mb-8">
           <div>
             <span className="text-xs uppercase tracking-[0.08em] text-brand-rose-deep font-semibold block mb-1.5">
               Shoppable Studio Stories
@@ -95,7 +95,7 @@ export default function InMotionStories() {
                 tabIndex={0}
                 onKeyDown={(e) => e.key === 'Enter' && setActiveReel(isSelected ? null : reel.id)}
                 aria-label={`Open ${reel.title} story`}
-                className="relative w-56 sm:w-64 md:w-auto md:flex-1 aspect-[9/14] rounded-2xl overflow-hidden border border-silver-border bg-brand-cream shrink-0 cursor-pointer group"
+                className="relative w-52 sm:w-56 md:w-auto md:flex-1 aspect-[3/4] max-h-[360px] rounded-2xl overflow-hidden border border-silver-border bg-brand-cream shrink-0 cursor-pointer group"
               >
                 <Image
                   src={reel.image}

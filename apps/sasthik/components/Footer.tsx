@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
@@ -21,7 +21,7 @@ const footerLinks = [
   {
     title: "Help & Support",
     links: [
-      { label: "Track Order", href: "/orders" },
+      { label: "Track Order", href: "/track-order" },
       { label: "My Wishlist", href: "/wishlist" },
       { label: "My Cart", href: "/cart" },
       { label: "My Profile", href: "/profile" },
@@ -47,7 +47,7 @@ export default function Footer() {
           <div className="flex flex-col gap-4 md:gap-6">
             <div>
               <div className="font-heading text-2xl md:text-3xl mb-2 text-white font-semibold">Niralisai Jewels</div>
-              <p className="text-xs uppercase tracking-[0.2em] text-rose-200 font-semibold">
+              <p className="text-xs uppercase tracking-[0.2em] text-silver-light font-semibold">
                 Premium Indian Jewellery
               </p>
             </div>
@@ -90,7 +90,7 @@ export default function Footer() {
                         href={link.href as any} 
                         className="text-sm text-gray-300 hover:text-white transition-colors block"
                       >
-                        {link.label} {link.label === "Tamil Bridal Makeover" && <span className="text-[10px] bg-brand-rose-gold/30 text-rose-200 px-1.5 py-0.5 rounded ml-1 font-bold">SOON</span>}
+                        {link.label} {link.label === "Tamil Bridal Makeover" && <span className="text-[10px] bg-brand-silver/25 text-silver-light px-1.5 py-0.5 rounded ml-1 font-bold">SOON</span>}
                       </Link>
                     )}
                   </li>
@@ -106,32 +106,32 @@ export default function Footer() {
             </h4>
             <div className="flex flex-col gap-4 md:gap-5">
               <div className="flex items-start gap-3 group cursor-pointer" onClick={() => window.open('https://share.google/MHAIIcO5uzrsAp2xv', '_blank')}>
-                <MapPin size={15} className="text-rose-300 mt-1 shrink-0" />
+                <MapPin size={15} className="text-brand-silver mt-1 shrink-0" />
                 <p className="text-sm text-gray-300 group-hover:text-white transition-colors leading-relaxed">
                   Shop No. 17, Kandhaswarna Shopping Mall, Saradha College Main Road, Fairlands, Salem, TN 636016
                 </p>
               </div>
               <div className="flex items-center gap-3">
-                <Phone size={15} className="text-rose-300 shrink-0" />
+                <Phone size={15} className="text-brand-silver shrink-0" />
                 <a href="tel:9342661671" className="text-sm text-gray-300 hover:text-white transition-colors">+91 93426 61671</a>
               </div>
               <div className="flex items-center gap-3">
-                <Mail size={15} className="text-rose-300 shrink-0" />
+                <Mail size={15} className="text-brand-silver shrink-0" />
                 <a href="mailto:niralisaijewels@gmail.com" className="text-sm text-gray-300 hover:text-white transition-colors">niralisaijewels@gmail.com</a>
               </div>
               
               <div className="pt-4 border-t border-white/10 flex flex-col gap-2">
-                <p className="text-xs uppercase tracking-wider text-rose-200 font-semibold">Private Concierge &amp; VIP</p>
+                <p className="text-xs uppercase tracking-wider text-silver-light font-semibold">Private Concierge &amp; VIP</p>
                 <Link href="https://wa.me/919342661671" target="_blank" className="bg-white/10 hover:bg-white/15 p-3 rounded-lg flex items-center justify-between group transition-all">
                   <span className="text-xs font-medium text-white">Chat with a Stylist</span>
-                  <ExternalLink size={13} className="text-rose-300" />
+                  <ExternalLink size={13} className="text-brand-silver" />
                 </Link>
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new CustomEvent('open-vip-drawer'))}
                   className="bg-transparent border border-brand-silver/40 hover:bg-white/10 p-3 rounded-lg flex items-center justify-between transition-all text-left"
                 >
-                  <span className="text-xs font-medium text-rose-100">Join the Inner Circle</span>
+                  <span className="text-xs font-medium text-silver-light">Join the Inner Circle</span>
                   <span className="text-[10px] uppercase tracking-[0.08em] text-brand-silver font-semibold">VIP</span>
                 </button>
               </div>

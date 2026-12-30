@@ -319,6 +319,9 @@ export async function createOrder(orderData: {
   total: number;
   couponCode?: string;
   notes?: string;
+  giftNote?: string;
+  giftWrap?: boolean;
+  courierPartner?: string;
 }): Promise<ApiResponse<Order>> {
   return fetcher('/orders', {
     method: 'POST',
@@ -349,8 +352,12 @@ export async function getOrderById(id: string): Promise<ApiResponse<Order>> {
   return fetcher(`/orders/${id}`);
 }
 
-export async function trackOrder(orderId: string): Promise<ApiResponse<Order>> {
-  return fetcher(`/orders/${orderId}/track`);
+export async function trackOrderPublic(
+  orderNumber: string,
+  contact: string
+): Promise<ApiResponse<any>> {
+  const params = new URLSearchParams({ orderNumber, contact });
+  return fetcher(`/orders/track?${params.toString()}`);
 }
 
 // Admin Order API functions
@@ -381,9 +388,13 @@ export async function getOrderByIdAdmin(id: string): Promise<ApiResponse<Order>>
 }
 
 export async function updateOrderStatus(id: string, data: { 
-  status: string; 
+  status?: string; 
   message?: string; 
-  updatedBy?: string; 
+  updatedBy?: string;
+  courierPartner?: string;
+  trackingNumber?: string;
+  trackingUrl?: string;
+  estimatedDelivery?: string;
 }): Promise<ApiResponse<Order>> {
   return fetcher(`/orders/${id}/status`, {
     method: 'PATCH',
@@ -579,6 +590,120 @@ export async function verifyPayment(paymentData: {
   return fetcher('/payments/verify', {
     method: 'POST',
     body: JSON.stringify(paymentData),
+  });
+}
+
+// Store Settings (Couriers & Payment Gateways)
+export interface CourierPartnerConfig {
+  id: string;
+  name: string;
+  code: string;
+  trackingUrlTemplate: string;
+  baseRate: number;
+  estimatedDays: string;
+  isActive: boolean;
+}
+
+export interface PaymentGatewayConfig {
+  id: string;
+  name: string;
+  provider: 'razorpay' | 'cashfree' | 'phonepe' | 'upi_manual' | 'card' | 'cod';
+  publicKey?: string;
+  label: string;
+  description?: string;
+  isActive: boolean;
+  minOrderAmount: number;
+  maxOrderAmount: number;
+}
+
+export type FestiveThemeId =
+  | 'none'
+  | 'diwali'
+  | 'new_year'
+  | 'pongal'
+  | 'valentines'
+  | 'akshaya_tritiya'
+  | 'navratri'
+  | 'wedding'
+  | 'christmas';
+
+export interface FestiveThemeConfig {
+  activeTheme: FestiveThemeId;
+  customBannerText?: string;
+  intensity: 'subtle' | 'festive';
+}
+
+export interface StoreSettingsData {
+  courierPartners: CourierPartnerConfig[];
+  paymentGateways: PaymentGatewayConfig[];
+  shippingConfig: {
+    freeShippingThreshold: number;
+    defaultShippingCost: number;
+  };
+  festiveTheme?: FestiveThemeConfig;
+}
+
+export async function getPublicStoreSettings(): Promise<ApiResponse<StoreSettingsData>> {
+  return fetcher('/settings/public', { cache: 'no-store' });
+}
+
+export async function getAdminStoreSettings(): Promise<ApiResponse<StoreSettingsData>> {
+  return fetcher('/settings');
+}
+
+export async function updateAdminStoreSettings(
+  payload: Partial<StoreSettingsData>
+): Promise<ApiResponse<StoreSettingsData>> {
+  return fetcher('/settings', {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
+}
+
+// Admin Coupon Helpers
+export interface CouponConfig {
+  _id: string;
+  code: string;
+  description?: string;
+  discountType: 'percentage' | 'flat';
+  discountValue: number;
+  minOrderAmount: number;
+  maxDiscount: number;
+  usageLimit: number;
+  usedCount: number;
+  expiresAt?: string;
+  isActive: boolean;
+}
+
+export async function getAdminCoupons(): Promise<ApiResponse<CouponConfig[]>> {
+  return fetcher('/coupons');
+}
+
+export async function createAdminCoupon(payload: {
+  code: string;
+  description?: string;
+  discountType: 'percentage' | 'flat';
+  discountValue: number;
+  minOrderAmount?: number;
+  maxDiscount?: number;
+  usageLimit?: number;
+  expiresAt?: string;
+}): Promise<ApiResponse<CouponConfig>> {
+  return fetcher('/coupons', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function toggleAdminCoupon(id: string): Promise<ApiResponse<CouponConfig>> {
+  return fetcher(`/coupons/${id}/toggle`, {
+    method: 'PATCH',
+  });
+}
+
+export async function deleteAdminCoupon(id: string): Promise<ApiResponse<void>> {
+  return fetcher(`/coupons/${id}`, {
+    method: 'DELETE',
   });
 }
 

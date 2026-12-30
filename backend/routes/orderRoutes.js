@@ -6,11 +6,15 @@ const {
   bulkUpdateStatus,
   verifyPayment,
   createOrder,
-  getMyOrders
+  getMyOrders,
+  trackOrderPublic
 } = require('../controllers/orderController');
 const { protect } = require('../middlewares/authMiddleware');
 
 const router = express.Router();
+
+// Public order tracking (orderNumber + phone/email verification)
+router.get('/track', trackOrderPublic);
 
 // User routes
 router.post('/', protect, createOrder);

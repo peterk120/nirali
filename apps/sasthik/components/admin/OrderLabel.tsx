@@ -11,8 +11,8 @@ export const OrderLabel: React.FC<OrderLabelProps> = ({ order }) => {
       {/* Branding & Logo */}
       <div className="flex items-center justify-between border-b pb-4 mb-4 border-gray-100">
         <div>
-          <h1 className="text-xl font-bold text-gray-800 italic">Sashti Sparkle</h1>
-          <p className="text-[9px] font-bold text-brand-rose-gold tracking-widest uppercase">Premium Jewellery</p>
+          <h1 className="text-xl font-bold text-gray-800 italic">Niralisai Jewels</h1>
+          <p className="text-[9px] font-bold text-brand-silver-deep tracking-widest uppercase">Premium Jewellery</p>
         </div>
         <div className="text-right">
            <div className="bg-brand-dark text-white text-[10px] font-bold px-2 py-1 rounded">
@@ -57,7 +57,7 @@ export const OrderLabel: React.FC<OrderLabelProps> = ({ order }) => {
       {/* Return Address */}
       <div className="mt-6 pt-4 border-t border-gray-800 border-dashed text-[9px] text-gray-500">
         <p className="font-bold text-gray-700 uppercase mb-1 underline">Return if Undelivered:</p>
-        <p>Sashti Sparkle, 123 Luxury Lane, Jewellery Hub, Chennai, 600001</p>
+        <p>Niralisai Jewels, Shop No. 17, Kandhaswarna Shopping Mall, Fairlands, Salem, TN 636016</p>
       </div>
     </div>
   );

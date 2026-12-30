@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider } from 'next-themes';
@@ -8,6 +8,7 @@ import CartDrawer from './CartDrawer';
 import VipDrawer from './VipDrawer';
 import SearchSpotlight from './SearchSpotlight';
 import SilkScroll from './SilkScroll';
+import FestiveOverlay from './FestiveOverlay';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -27,6 +28,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
         disableTransitionOnChange
       >
         <SilkScroll />
+        <FestiveOverlay />
         {children}
         <Toaster
           position="bottom-center"

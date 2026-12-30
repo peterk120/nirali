@@ -181,6 +181,35 @@ export default function OrdersPage() {
           </div>
         </div>
 
+        {/* Quick Status Tabs */}
+        <div className="flex flex-wrap gap-2 mb-6">
+          {[
+            { label: 'All Orders', value: '' },
+            { label: 'Pending', value: 'pending' },
+            { label: 'Confirmed', value: 'confirmed' },
+            { label: 'Packed', value: 'packed' },
+            { label: 'Shipped', value: 'shipped' },
+            { label: 'Delivered', value: 'delivered' },
+            { label: 'Cancelled', value: 'cancelled' },
+          ].map((tab) => {
+            const active = filters.status === tab.value;
+            return (
+              <button
+                key={tab.label}
+                type="button"
+                onClick={() => setFilters((prev) => ({ ...prev, status: tab.value, page: 1 }))}
+                className={`px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-[0.08em] border transition-colors ${
+                  active
+                    ? 'bg-brand-emerald text-white border-brand-emerald'
+                    : 'bg-warm-alabaster text-brand-dark border-silver-border hover:border-brand-emerald'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
         {/* Filters & Actions */}
         <div className="bg-white border border-teal-light rounded-[32px] p-6 shadow-luxury mb-8">
           <div className="flex flex-col lg:flex-row gap-6 justify-between items-center">

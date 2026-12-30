@@ -44,7 +44,7 @@ export default function AdminDashboard() {
      return (
        <AdminWrapper>
          <div className="p-8 flex justify-center items-center min-h-[400px]">
-           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#1A7A7A]"></div>
+           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand-emerald"></div>
          </div>
        </AdminWrapper>
      );
@@ -54,8 +54,8 @@ export default function AdminDashboard() {
     <AdminWrapper>
       <div className="p-8 md:p-12 max-w-7xl mx-auto">
         <div className="mb-10">
-          <h1 className="font-heading text-4xl md:text-5xl text-brand-dark italic mb-2">Sashti Overview</h1>
-          <p className="text-sm text-brand-rose-gold font-bold tracking-wider uppercase">Real-time stats for your jewellery brand</p>
+          <h1 className="font-heading text-4xl md:text-5xl font-semibold text-brand-dark mb-2">Niralisai Overview</h1>
+          <p className="text-xs text-brand-silver-deep font-semibold tracking-[0.08em] uppercase">Real-time SaaS stats for your jewellery brand</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
