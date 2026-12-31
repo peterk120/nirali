@@ -13,11 +13,34 @@ import { useAuthStore } from '@/lib/stores/authStore';
 import { toast } from 'react-hot-toast';
 import {
   createOrder as apiCreateOrder,
+  createRazorpayOrder,
+  verifyPayment,
   getPublicStoreSettings,
   CourierPartnerConfig,
   PaymentGatewayConfig,
 } from '@/lib/api';
 import { useRouter } from 'next/navigation';
+
+declare global {
+  interface Window {
+    Razorpay?: any;
+  }
+}
+
+const loadRazorpayScript = (): Promise<boolean> => {
+  return new Promise((resolve) => {
+    if (typeof window !== 'undefined' && window.Razorpay) {
+      resolve(true);
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.async = true;
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+};
 
 const steps = ['Details', 'Delivery', 'Payment'];
 
@@ -34,6 +57,13 @@ export default function CheckoutPage() {
   const [defaultShipping, setDefaultShipping] = useState(99);
   const [selectedCourier, setSelectedCourier] = useState<string>('');
   const [selectedPayment, setSelectedPayment] = useState<string>('cod');
+  const [pendingOrder, setPendingOrder] = useState<{
+    _id: string;
+    orderNumber: string;
+    total: number;
+    guestAccessToken?: string;
+  } | null>(null);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
 
   useEffect(() => {
     getPublicStoreSettings().then((res) => {
@@ -58,7 +88,7 @@ export default function CheckoutPage() {
 
   const selectedCourierObj = couriers.find((c) => c.name === selectedCourier);
   const subtotal = cartItems.reduce((total, item) => total + (item.price || 0) * item.quantity, 0);
-  const discount = subtotal * 0.1;
+  const discount = 0;
   const baseCourierCost = selectedCourierObj ? selectedCourierObj.baseRate : defaultShipping;
   const shipping = subtotal >= freeThreshold && baseCourierCost === 0 ? 0 : subtotal >= freeThreshold ? baseCourierCost : baseCourierCost || defaultShipping;
   const total = subtotal - discount + shipping;
@@ -129,9 +159,94 @@ export default function CheckoutPage() {
     toast.success('Address autofilled!');
   };
 
+  const openRazorpayModal = async (order: { _id: string; orderNumber: string; total: number; guestAccessToken?: string }) => {
+    const scriptLoaded = await loadRazorpayScript();
+    if (!scriptLoaded || !window.Razorpay) {
+      setPaymentError('Could not load Razorpay checkout. Please check your connection and retry.');
+      setLoading(false);
+      return;
+    }
+
+    const rzpRes = await createRazorpayOrder(order._id, order.guestAccessToken);
+    if (!rzpRes.success || !rzpRes.data) {
+      const msg = rzpRes.error?.message || rzpRes.message || 'Unable to initialize payment';
+      setPaymentError(msg);
+      toast.error(msg);
+      setLoading(false);
+      return;
+    }
+
+    const { razorpayOrderId, amount, currency, keyId } = rzpRes.data;
+    const rzpKey = keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || '';
+
+    const options = {
+      key: rzpKey,
+      amount,
+      currency,
+      name: 'Niralisai Jewels',
+      description: `Order #${order.orderNumber}`,
+      order_id: razorpayOrderId,
+      prefill: {
+        name: `${formData.firstName} ${formData.lastName}`.trim(),
+        email: formData.email,
+        contact: formData.phone,
+      },
+      theme: {
+        color: '#0B3B2E',
+      },
+      handler: async (rzpResponse: {
+        razorpay_payment_id: string;
+        razorpay_signature: string;
+      }) => {
+        setLoading(true);
+        setPaymentError(null);
+        const verifyRes = await verifyPayment({
+          orderId: order._id,
+          razorpay_payment_id: rzpResponse.razorpay_payment_id,
+          razorpay_signature: rzpResponse.razorpay_signature,
+          guestAccessToken: order.guestAccessToken,
+        });
+
+        if (verifyRes.success && verifyRes.data?.paymentStatus === 'paid') {
+          clearCart();
+          toast.success('Payment verified & order confirmed!');
+          router.push(
+            `/checkout/success?orderId=${verifyRes.data.orderNumber}&total=${verifyRes.data.total ?? order.total}`
+          );
+        } else {
+          const msg = verifyRes.error?.message || verifyRes.message || 'Payment verification failed.';
+          setPaymentError(msg);
+          toast.error(msg);
+          setLoading(false);
+        }
+      },
+      modal: {
+        ondismiss: () => {
+          setPaymentError('Payment was cancelled before completion. Your order is saved—click Retry Payment to complete.');
+          setLoading(false);
+        },
+      },
+    };
+
+    const rzp = new window.Razorpay(options);
+    rzp.on('payment.failed', (resp: any) => {
+      const desc = resp?.error?.description || 'Payment failed at gateway. Please try again.';
+      setPaymentError(desc);
+      toast.error(desc);
+      setLoading(false);
+    });
+    rzp.open();
+  };
+
   const handlePlaceOrder = async () => {
     setLoading(true);
+    setPaymentError(null);
     try {
+      if (selectedPayment !== 'cod' && pendingOrder) {
+        await openRazorpayModal(pendingOrder);
+        return;
+      }
+
       // Save address if checked
       if (saveAddress && token) {
         await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api'}/auth/addresses`, {
@@ -168,7 +283,7 @@ export default function CheckoutPage() {
           color: null
         })),
         subtotal,
-        tax: 0, // Simplified
+        tax: 0,
         shippingCost: shipping,
         discount,
         total,
@@ -201,16 +316,29 @@ export default function CheckoutPage() {
 
       const response = await apiCreateOrder(orderData);
       if (response.success && response.data) {
-        clearCart();
-        toast.success('Order placed successfully!');
-        router.push(`/checkout/success?orderId=${response.data.orderNumber}`);
+        const created = {
+          _id: (response.data as any)._id || response.data.id,
+          orderNumber: response.data.orderNumber,
+          total: response.data.total ?? total,
+          guestAccessToken: (response.data as any).guestAccessToken,
+        };
+
+        if (selectedPayment === 'cod') {
+          clearCart();
+          toast.success('Order placed successfully!');
+          router.push(`/checkout/success?orderId=${created.orderNumber}&total=${created.total}`);
+          return;
+        }
+
+        setPendingOrder(created);
+        await openRazorpayModal(created);
       } else {
         toast.error(response.message || 'Failed to place order');
+        setLoading(false);
       }
     } catch (error: any) {
       toast.error('An error occurred while placing your order');
       console.error(error);
-    } finally {
       setLoading(false);
     }
   };
@@ -218,8 +346,8 @@ export default function CheckoutPage() {
   return (
     <div className="bg-warm-alabaster min-h-screen pb-24">
       {/* Header / Stepper */}
-      <div className="bg-warm-alabaster border-b border-champagne-border py-6 sticky top-0 z-40">
-        <div className="container mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div className="bg-warm-alabaster border-b border-champagne-border py-3.5 md:py-5 sticky top-0 z-40">
+        <div className="container mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-3 md:gap-6">
            <Link href="/" className="font-heading text-2xl font-semibold text-brand-teal">Niralisai Jewels</Link>
            <div className="flex items-center gap-4 md:gap-10">
               {steps.map((s, i) => (
@@ -238,7 +366,7 @@ export default function CheckoutPage() {
         </div>
       </div>
 
-      <div className="container mx-auto px-6 py-12">
+      <div className="container mx-auto px-4 sm:px-6 py-6 md:py-12">
         <div className="flex flex-col lg:flex-row gap-12 lg:gap-16">
           
           {/* Form Content (65%) */}
@@ -455,6 +583,20 @@ export default function CheckoutPage() {
               )}
             </AnimatePresence>
 
+            {step === 3 && paymentError && (
+              <div className="mt-6 p-4 rounded-2xl bg-red-50 border border-red-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p className="text-xs text-red-700 font-medium">{paymentError}</p>
+                <button
+                  type="button"
+                  onClick={handlePlaceOrder}
+                  disabled={loading}
+                  className="px-5 py-2.5 rounded-full bg-brand-emerald text-white text-xs font-semibold uppercase tracking-[0.08em] hover:bg-brand-emerald-dark transition-colors shrink-0"
+                >
+                  Retry Payment
+                </button>
+              </div>
+            )}
+
             <div className="mt-10 flex gap-4">
                {step > 1 && (
                  <button onClick={prevStep} className="px-7 py-4 border border-brand-dark rounded-full font-semibold tracking-[0.08em] uppercase text-xs text-brand-dark hover:bg-brand-dark hover:text-white transition-colors flex items-center gap-2">
@@ -499,10 +641,12 @@ export default function CheckoutPage() {
                      <span>Bag Total</span>
                      <span>₹{subtotal.toLocaleString()}</span>
                   </div>
-                  <div className="flex justify-between text-brand-rose-deep font-semibold">
-                     <span>Discount</span>
-                     <span>- ₹{discount.toLocaleString()}</span>
-                  </div>
+                  {discount > 0 && (
+                    <div className="flex justify-between text-brand-rose-deep font-semibold">
+                       <span>Discount</span>
+                       <span>- ₹{discount.toLocaleString()}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between">
                      <span>Insured Delivery</span>
                      <span className={shipping === 0 ? "text-emerald-700 font-semibold uppercase text-[11px] tracking-[0.08em]" : ""}>
@@ -510,7 +654,10 @@ export default function CheckoutPage() {
                      </span>
                   </div>
                   <div className="flex justify-between border-t border-champagne-border pt-4 mt-1">
-                     <span className="text-lg font-heading font-semibold text-brand-dark">Total to Pay</span>
+                     <div>
+                       <span className="text-lg font-heading font-semibold text-brand-dark block">Total to Pay</span>
+                       <span className="text-[11px] text-gray-500">Inclusive of all taxes</span>
+                     </div>
                      <span className="text-xl font-semibold text-brand-dark tabular-nums">₹{total.toLocaleString()}</span>
                   </div>
                </div>

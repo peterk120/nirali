@@ -2,15 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  ShoppingBag, Package, ChevronRight, 
-  MapPin, Clock, CheckCircle2, 
-  AlertCircle, ArrowRight, Loader2
-} from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ShoppingBag, Clock, AlertCircle, ArrowRight, Loader2 } from 'lucide-react';
 import { getMyOrders } from '@/lib/api';
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
 
 export default function MyOrdersPage() {
   const [orders, setOrders] = useState<any[]>([]);
@@ -22,11 +16,11 @@ export default function MyOrdersPage() {
       try {
         const response = await getMyOrders();
         if (response.success && response.data) {
-          setOrders(response.data.data);
+          setOrders(response.data.data || []);
         } else {
           setError(response.message || 'Failed to fetch orders');
         }
-      } catch (err) {
+      } catch {
         setError('An unexpected error occurred');
       } finally {
         setLoading(false);
@@ -37,126 +31,169 @@ export default function MyOrdersPage() {
 
   const getStatusColor = (status: string) => {
     switch (status.toLowerCase()) {
-      case 'pending': return 'bg-amber-100 text-amber-700 border-amber-200';
-      case 'confirmed': return 'bg-blue-100 text-blue-700 border-blue-200';
-      case 'processing': return 'bg-indigo-100 text-indigo-700 border-indigo-200';
-      case 'shipped': return 'bg-purple-100 text-purple-700 border-purple-200';
-      case 'delivered': return 'bg-emerald-100 text-emerald-700 border-emerald-200';
-      case 'cancelled': return 'bg-rose-100 text-rose-700 border-rose-200';
-      default: return 'bg-gray-100 text-gray-700 border-gray-200';
+      case 'pending':
+        return 'bg-amber-50 text-amber-800 border-amber-200';
+      case 'delivered':
+        return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+      case 'cancelled':
+        return 'bg-red-50 text-red-700 border-red-200';
+      default:
+        return 'bg-emerald-light text-brand-emerald border-emerald-medium';
     }
   };
 
   return (
-    <main className="min-h-screen bg-white">
-      <Navbar />
-      
-      <div className="pt-32 pb-20 container mx-auto px-6">
-        <div className="max-w-5xl mx-auto">
-          <header className="mb-12">
-            <h1 className="font-heading text-5xl text-brand-dark italic mb-4">My Orders</h1>
-            <p className="text-gray-500 font-body">Track and manage your Sashti Sparkle collection.</p>
-          </header>
+    <div className="min-h-screen bg-warm-alabaster py-10 md:py-14">
+      <div className="container mx-auto px-4 sm:px-6 max-w-5xl">
+        <header className="mb-10 pb-6 border-b border-silver-border">
+          <span className="text-[11px] uppercase tracking-[0.14em] text-brand-silver-deep font-semibold block mb-1.5">
+            Member History
+          </span>
+          <h1 className="font-heading text-3xl sm:text-4xl md:text-5xl font-semibold text-brand-dark mb-2">
+            My Orders
+          </h1>
+          <p className="text-sm text-brand-silver-deep font-body">
+            Track and manage your Niralisai Jewels collection.
+          </p>
+        </header>
 
-          {loading ? (
-            <div className="flex flex-col items-center justify-center py-20">
-              <Loader2 className="animate-spin text-brand-teal mb-4" size={40} />
-              <p className="text-gray-400 font-body uppercase tracking-widest text-[10px] font-bold">Curating your history...</p>
+        {loading ? (
+          <div className="flex flex-col items-center justify-center py-20">
+            <Loader2 className="animate-spin text-brand-emerald mb-4" size={32} />
+            <p className="text-brand-silver-deep font-body uppercase tracking-[0.08em] text-xs font-semibold">
+              Loading your order history...
+            </p>
+          </div>
+        ) : error ? (
+          <div className="bg-brand-cream border border-silver-border p-8 rounded-2xl text-center">
+            <AlertCircle className="mx-auto text-brand-silver-deep mb-3" size={28} />
+            <p className="text-brand-dark font-semibold text-sm mb-4">{error}</p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="text-xs font-semibold uppercase tracking-[0.08em] text-brand-emerald underline"
+            >
+              Try Again
+            </button>
+          </div>
+        ) : orders.length === 0 ? (
+          <div className="text-center py-16 px-6 bg-brand-cream border border-silver-border rounded-2xl">
+            <div className="w-16 h-16 bg-warm-alabaster border border-silver-border rounded-full flex items-center justify-center mx-auto mb-5">
+              <ShoppingBag className="text-brand-emerald" size={26} />
             </div>
-          ) : error ? (
-            <div className="bg-rose-50 border border-rose-100 p-8 rounded-3xl text-center">
-              <AlertCircle className="mx-auto text-brand-rose-gold mb-4" size={32} />
-              <p className="text-brand-rose-gold font-bold mb-4">{error}</p>
-              <button 
-                onClick={() => window.location.reload()}
-                className="text-xs font-bold uppercase tracking-widest text-brand-teal underline"
+            <h3 className="font-heading text-2xl sm:text-3xl font-semibold text-brand-dark mb-2">
+              No Orders Yet
+            </h3>
+            <p className="text-sm text-brand-silver-deep font-body mb-7 max-w-sm mx-auto">
+              Your order history is empty. Start exploring our artisanal collection.
+            </p>
+            <Link
+              href="/jewellery"
+              className="inline-block bg-brand-emerald text-white px-8 py-3.5 rounded-full font-semibold tracking-[0.08em] uppercase text-xs hover:bg-brand-emerald-dark transition-colors"
+            >
+              Start Shopping
+            </Link>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-6">
+            {orders.map((order) => (
+              <motion.div
+                key={order._id || order.id}
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                className="bg-warm-alabaster border border-silver-border rounded-2xl overflow-hidden"
               >
-                Try Again
-              </button>
-            </div>
-          ) : orders.length === 0 ? (
-            <div className="text-center py-20 border-2 border-dashed border-teal-light rounded-3xl">
-              <div className="w-20 h-20 bg-teal-light/20 rounded-full flex items-center justify-center mx-auto mb-6">
-                <ShoppingBag className="text-brand-teal" size={32} />
-              </div>
-              <h3 className="font-heading text-3xl text-brand-dark mb-4 italic">No Sparkle Yet?</h3>
-              <p className="text-gray-500 font-body mb-8">Your order history is empty. Start exploring our exquisite collection.</p>
-              <Link href="/" className="bg-brand-teal text-white px-10 py-4 rounded-xl font-bold tracking-widest uppercase text-[10px] hover:bg-brand-dark transition-all">
-                Start Shopping
-              </Link>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-8">
-              {orders.map((order) => (
-                <motion.div 
-                  key={order._id || order.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  className="bg-white border border-teal-light rounded-3xl overflow-hidden shadow-sm hover:shadow-luxury transition-all"
-                >
-                  <div className="p-6 md:p-8 bg-teal-light/5 border-b border-teal-light flex flex-wrap items-center justify-between gap-6">
-                    <div className="flex items-center gap-6">
-                      <div>
-                        <p className="text-[10px] uppercase tracking-widest text-gray-400 font-bold mb-1">Order Date</p>
-                        <p className="text-sm font-bold text-brand-dark">{new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
-                      </div>
-                      <div className="w-px h-8 bg-teal-light hidden sm:block" />
-                      <div>
-                        <p className="text-[10px] uppercase tracking-widest text-gray-400 font-bold mb-1">Order Number</p>
-                        <p className="text-sm font-bold text-brand-teal italic">{order.orderNumber}</p>
-                      </div>
-                      <div className="w-px h-8 bg-teal-light hidden sm:block" />
-                      <div>
-                        <p className="text-[10px] uppercase tracking-widest text-gray-400 font-bold mb-1">Total Amount</p>
-                        <p className="text-sm font-bold text-brand-dark">₹{order.total.toLocaleString()}</p>
-                      </div>
-                    </div>
+                <div className="p-5 sm:p-6 bg-brand-cream border-b border-silver-border flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex flex-wrap items-center gap-5 sm:gap-6">
                     <div>
-                      <span className={`px-4 py-2 rounded-full border text-[10px] font-bold uppercase tracking-widest ${getStatusColor(order.status)}`}>
-                        {order.status.replace(/_/g, ' ')}
+                      <p className="text-[11px] uppercase tracking-[0.08em] text-brand-silver-deep font-semibold mb-0.5">
+                        Order Date
+                      </p>
+                      <p className="text-sm font-semibold text-brand-dark tabular-nums">
+                        {new Date(order.createdAt).toLocaleDateString('en-IN', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric',
+                        })}
+                      </p>
+                    </div>
+                    <div className="w-px h-8 bg-silver-border hidden sm:block" />
+                    <div>
+                      <p className="text-[11px] uppercase tracking-[0.08em] text-brand-silver-deep font-semibold mb-0.5">
+                        Order Number
+                      </p>
+                      <p className="text-sm font-semibold text-brand-emerald tabular-nums">
+                        {order.orderNumber}
+                      </p>
+                    </div>
+                    <div className="w-px h-8 bg-silver-border hidden sm:block" />
+                    <div>
+                      <p className="text-[11px] uppercase tracking-[0.08em] text-brand-silver-deep font-semibold mb-0.5">
+                        Total Amount
+                      </p>
+                      <p className="text-sm font-semibold text-brand-dark tabular-nums">
+                        ₹{Number(order.total || 0).toLocaleString()}
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    className={`px-3.5 py-1.5 rounded-full border text-[11px] font-semibold uppercase tracking-[0.08em] ${getStatusColor(
+                      order.status
+                    )}`}
+                  >
+                    {String(order.status).replace(/_/g, ' ')}
+                  </span>
+                </div>
+
+                <div className="p-5 sm:p-6">
+                  <div className="flex flex-col gap-4">
+                    {order.items.slice(0, 3).map((item: any, idx: number) => (
+                      <div key={idx} className="flex gap-4 items-center">
+                        <div className="w-16 h-16 bg-brand-cream border border-silver-border rounded-xl overflow-hidden shrink-0">
+                          <img src={item.productImage} alt={item.productName} className="w-full h-full object-cover" />
+                        </div>
+                        <div className="flex-grow min-w-0">
+                          <h4 className="text-sm font-semibold text-brand-dark truncate">{item.productName}</h4>
+                          <p className="text-xs text-brand-silver-deep tabular-nums">
+                            Qty: {item.quantity} · Size: {item.size || 'Standard'}
+                          </p>
+                        </div>
+                        <div className="text-right tabular-nums">
+                          <p className="text-sm font-semibold text-brand-dark">
+                            ₹{Number(item.totalPrice || 0).toLocaleString()}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                    {order.items.length > 3 && (
+                      <p className="text-xs text-brand-silver-deep">...and {order.items.length - 3} more items</p>
+                    )}
+                  </div>
+
+                  <div className="mt-6 pt-5 border-t border-silver-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-2 text-brand-silver-deep text-xs tabular-nums">
+                      <Clock size={14} />
+                      <span>
+                        Estimated Delivery:{' '}
+                        {order.estimatedDelivery
+                          ? new Date(order.estimatedDelivery).toLocaleDateString()
+                          : 'Pending Dispatch'}
                       </span>
                     </div>
+                    <Link
+                      href={`/my-orders/${order._id || order.id}` as any}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-brand-emerald hover:text-brand-emerald-dark transition-colors"
+                    >
+                      View Details <ArrowRight size={14} />
+                    </Link>
                   </div>
-
-                  <div className="p-6 md:p-8">
-                    <div className="flex flex-col gap-6">
-                      {order.items.slice(0, 3).map((item: any, idx: number) => (
-                        <div key={idx} className="flex gap-4 items-center">
-                          <div className="w-16 h-16 bg-white border border-teal-light rounded-lg overflow-hidden shrink-0">
-                            <img src={item.productImage} alt={item.productName} className="w-full h-full object-cover" />
-                          </div>
-                          <div className="flex-grow">
-                            <h4 className="text-sm font-bold text-brand-dark line-clamp-1">{item.productName}</h4>
-                            <p className="text-xs text-gray-400">Qty: {item.quantity} · Size: {item.size || 'N/A'}</p>
-                          </div>
-                          <div className="text-right">
-                             <p className="text-sm font-bold text-brand-teal italic">₹{item.totalPrice.toLocaleString()}</p>
-                          </div>
-                        </div>
-                      ))}
-                      {order.items.length > 3 && (
-                        <p className="text-xs text-gray-400 italic">...and {order.items.length - 3} more items</p>
-                      )}
-                    </div>
-                    
-                    <div className="mt-8 pt-8 border-t border-teal-light flex items-center justify-between">
-                       <div className="flex items-center gap-2 text-gray-400 text-xs">
-                          <Clock size={14} />
-                          <span>Estimated Delivery: {order.estimatedDelivery ? new Date(order.estimatedDelivery).toLocaleDateString() : 'Pending'}</span>
-                       </div>
-                       <Link href={`/my-orders/${order._id || order.id}` as any} className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-brand-rose-gold hover:text-brand-teal transition-colors">
-                          View Details <ArrowRight size={14} />
-                       </Link>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-          )}
-        </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        )}
       </div>
-
-      <Footer />
-    </main>
+    </div>
   );
 }

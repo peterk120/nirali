@@ -2,8 +2,7 @@ const path = require('path');
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: 'standalone',
-  outputFileTracingRoot: path.join(__dirname, '../../'),
+  ...(process.platform !== 'win32' ? { output: 'standalone' } : {}),
   experimental: {
     typedRoutes: true,
     outputFileTracingExcludes: {
@@ -20,8 +19,12 @@ const nextConfig = {
     '@nirali-sai/api-client'
   ],
   images: {
-    domains: ['images.unsplash.com', 'res.cloudinary.com', 'via.placeholder.com'],
+    remotePatterns: [
+      { protocol: 'https', hostname: 'images.unsplash.com' },
+      { protocol: 'https', hostname: 'res.cloudinary.com' },
+      { protocol: 'https', hostname: 'via.placeholder.com' },
+    ],
   },
 };
 
-module.exports = nextConfig;
+module.exports = nextConfig;

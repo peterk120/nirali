@@ -1,7 +1,8 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight, Truck, Gift, Sparkles } from 'lucide-react';
 import { useCartStore } from '@/lib/stores/cartStore';
@@ -71,7 +72,7 @@ export default function CartDrawer() {
             className="relative z-10 w-full max-w-md bg-warm-alabaster h-full flex flex-col border-l border-silver-border"
           >
             {/* Header */}
-            <div className="px-6 py-5 border-b border-silver-border flex items-center justify-between bg-brand-cream">
+            <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-silver-border flex items-center justify-between bg-brand-cream">
               <div className="flex items-center gap-2.5">
                 <ShoppingBag size={18} className="text-brand-teal" />
                 <h2 className="font-heading text-2xl font-semibold text-brand-dark">
@@ -88,7 +89,7 @@ export default function CartDrawer() {
             </div>
 
             {/* Free Shipping Progress */}
-            <div className="px-6 py-4 bg-teal-light border-b border-silver-border">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-teal-light border-b border-silver-border">
               <div className="flex items-center gap-2 text-xs font-medium text-brand-dark mb-2">
                 <Truck size={15} className="text-brand-teal shrink-0" />
                 {remaining === 0 ? (
@@ -110,7 +111,7 @@ export default function CartDrawer() {
             </div>
 
             {/* Cart Items */}
-            <div className="flex-grow overflow-y-auto px-6 py-5 space-y-4">
+            <div className="flex-grow overflow-y-auto px-4 sm:px-6 py-4 sm:py-5 space-y-3.5 sm:space-y-4">
               {items.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-center py-12">
                   <div className="w-16 h-16 rounded-full bg-brand-cream border border-silver-border flex items-center justify-center text-brand-teal mb-4">
@@ -136,12 +137,11 @@ export default function CartDrawer() {
                   >
                     <div className="w-20 h-20 rounded-lg overflow-hidden bg-brand-cream border border-silver-border shrink-0">
                       {item.image ? (
-                        <img
+                        <Image
                           src={item.image}
                           alt={item.name || 'Jewellery'}
                           width={80}
                           height={80}
-                          decoding="async"
                           className="w-full h-full object-cover"
                         />
                       ) : (

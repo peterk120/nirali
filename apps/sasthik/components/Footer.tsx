@@ -15,17 +15,16 @@ const footerLinks = [
       { label: "Store Locator", href: "https://share.google/MHAIIcO5uzrsAp2xv" },
       { label: "Our Boutique", href: "https://nirali-boutique.vercel.app/" },
       { label: "Bridal Collection", href: "/jewellery/bridal" },
-      { label: "Tamil Bridal Makeover", href: "#" }, // Coming Soon
     ]
   },
   {
-    title: "Help & Support",
+    title: "Help & Policies",
     links: [
       { label: "Track Order", href: "/track-order" },
-      { label: "My Wishlist", href: "/wishlist" },
-      { label: "My Cart", href: "/cart" },
-      { label: "My Profile", href: "/profile" },
-      { label: "WhatsApp Us", href: "https://wa.me/919342661671" },
+      { label: "Shipping Policy", href: "/shipping-policy" },
+      { label: "Refund & Returns", href: "/refund-policy" },
+      { label: "Privacy Policy", href: "/privacy-policy" },
+      { label: "Terms & Conditions", href: "/terms" },
     ]
   }
 ];
@@ -55,21 +54,30 @@ export default function Footer() {
               Look Royal. Pay Less. Discover exquisite imitation jewellery inspired by tradition, crafted for the modern woman.
             </p>
             <div className="flex gap-3 md:gap-4 mt-1 md:mt-2">
-              {[Instagram, Facebook, Youtube, Share2].map((Icon, i) => (
-                <a 
-                  key={i} 
-                  href="#" 
-                  className="w-9 h-9 md:w-10 md:h-10 border border-white/10 flex items-center justify-center text-brand-rose-gold hover:bg-brand-rose-gold hover:text-white transition-all duration-300 rounded-sm"
-                >
-                  <Icon size={16} />
-                </a>
-              ))}
+              <a
+                href="https://instagram.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Niralisai Jewels on Instagram"
+                className="w-9 h-9 md:w-10 md:h-10 border border-white/10 flex items-center justify-center text-brand-rose-gold hover:bg-brand-rose-gold hover:text-white transition-all duration-300 rounded-sm"
+              >
+                <Instagram size={16} />
+              </a>
+              <a
+                href="https://wa.me/919342661671"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Chat with Niralisai Jewels"
+                className="w-9 h-9 md:w-10 md:h-10 border border-white/10 flex items-center justify-center text-brand-rose-gold hover:bg-brand-rose-gold hover:text-white transition-all duration-300 rounded-sm"
+              >
+                <Share2 size={16} />
+              </a>
             </div>
           </div>
 
           {/* Columns 2 & 3: Links */}
           {footerLinks.map((section, idx) => (
-            <div key={idx} className={idx === 1 ? "hidden md:block" : ""}>
+            <div key={idx}>
               <h4 className="text-sm font-heading font-semibold text-white border-b border-white/15 pb-3 md:pb-4 mb-4 md:mb-6 tracking-wider">
                 {section.title}
               </h4>
@@ -83,14 +91,14 @@ export default function Footer() {
                         rel="noopener noreferrer"
                         className="text-sm text-gray-300 hover:text-white transition-colors flex items-center gap-1.5"
                       >
-                        {link.label} {link.label !== "Tamil Bridal Makeover" && <ExternalLink size={12} />}
+                        {link.label} <ExternalLink size={12} />
                       </a>
                     ) : (
                       <Link 
                         href={link.href as any} 
                         className="text-sm text-gray-300 hover:text-white transition-colors block"
                       >
-                        {link.label} {link.label === "Tamil Bridal Makeover" && <span className="text-[10px] bg-brand-silver/25 text-silver-light px-1.5 py-0.5 rounded ml-1 font-bold">SOON</span>}
+                        {link.label}
                       </Link>
                     )}
                   </li>

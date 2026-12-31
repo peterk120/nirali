@@ -570,24 +570,35 @@ export async function getReviews(
 }
 
 // Payments API functions
-export async function createRazorpayOrder(amount: number): Promise<ApiResponse<{ 
-  id: string; 
-  razorpayOrderId: string; 
-  amount: number; 
-  currency: string; 
+export async function createRazorpayOrder(
+  orderId: string,
+  guestAccessToken?: string
+): Promise<ApiResponse<{
+  razorpayOrderId: string;
+  amount: number;
+  currency: string;
+  keyId: string;
+  orderId: string;
+  orderNumber: string;
 }>> {
-  return fetcher('/payments/create-order', {
+  return fetcher('/payments/razorpay/order', {
     method: 'POST',
-    body: JSON.stringify({ amount }),
+    body: JSON.stringify({ orderId, guestAccessToken }),
   });
 }
 
 export async function verifyPayment(paymentData: {
-  razorpayOrderId: string;
-  razorpayPaymentId: string;
-  razorpaySignature: string;
-}): Promise<ApiResponse<{ success: boolean; orderId: string; message: string }>> {
-  return fetcher('/payments/verify', {
+  orderId: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+  guestAccessToken?: string;
+}): Promise<ApiResponse<{
+  orderId: string;
+  orderNumber: string;
+  paymentStatus: string;
+  total: number;
+}>> {
+  return fetcher('/payments/razorpay/verify', {
     method: 'POST',
     body: JSON.stringify(paymentData),
   });

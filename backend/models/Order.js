@@ -2,6 +2,10 @@ const mongoose = require('mongoose');
 
 const OrderSchema = new mongoose.Schema({
   userId: { type: String, required: true },
+  isGuest: { type: Boolean, default: false },
+  guestEmail: { type: String },
+  guestPhone: { type: String },
+  guestAccessToken: { type: String },
   orderNumber: { type: String, required: true, unique: true },
   items: [{
     productId: { type: String, required: true },
@@ -80,6 +84,9 @@ const OrderSchema = new mongoose.Schema({
     verifiedAt: { type: Date },
     verifiedBy: { type: String }
   },
+  razorpayOrderId: { type: String, index: true },
+  razorpayPaymentId: { type: String },
+  processedWebhookEvents: { type: [String], default: [] },
   history: [{
     status: { type: String, required: true },
     timestamp: { type: Date, default: Date.now },

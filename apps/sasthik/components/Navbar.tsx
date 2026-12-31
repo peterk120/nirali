@@ -503,13 +503,18 @@ export default function Navbar() {
                    </div>
                    <span className="font-heading text-xl text-brand-teal uppercase tracking-tighter">Niralisai</span>
                 </div>
-                <button onClick={() => setIsMobileMenuOpen(false)} className="p-2 bg-white rounded-full shadow-sm">
+                <button
+                  type="button"
+                  aria-label="Close navigation menu"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="p-2 bg-white rounded-full shadow-sm"
+                >
                   <X size={20} className="text-gray-400" />
                 </button>
               </div>
 
-              <div className="flex-grow overflow-y-auto py-4">
-                <div className="px-6 py-4 flex flex-col gap-6">
+              <div className="flex-grow overflow-y-auto py-3">
+                <div className="px-6 py-3 flex flex-col gap-4">
                    {navItems.map((item) => (
                       <Link 
                         key={item.name} 

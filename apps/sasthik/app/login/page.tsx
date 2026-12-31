@@ -6,10 +6,23 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'react-hot-toast';
-import { Eye, EyeOff, ArrowRight, ShieldCheck, Sparkles, AlertCircle } from 'lucide-react';
+import {
+  Eye,
+  EyeOff,
+  ArrowRight,
+  ShieldCheck,
+  Sparkles,
+  AlertCircle,
+  Mail,
+  Lock,
+  User,
+  Phone,
+  Gem,
+} from 'lucide-react';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { login as apiLogin, register as apiRegister } from '@/lib/api';
 import Link from 'next/link';
+import Image from 'next/image';
 
 const authSchema = z.object({
   name: z.string().optional(),
@@ -51,8 +64,8 @@ function LoginFormContent() {
     }
   }, [isLoggedIn, user, router, redirectTo]);
 
-  const toggleMode = () => {
-    setIsRegistering((prev) => !prev);
+  const setMode = (registerMode: boolean) => {
+    setIsRegistering(registerMode);
     clearErrors();
   };
 
@@ -106,37 +119,117 @@ function LoginFormContent() {
   };
 
   return (
-    <div className="min-h-[85vh] bg-warm-alabaster flex flex-col items-center justify-center py-10 md:py-14 px-6">
-      <div className="w-full max-w-4xl bg-brand-cream border border-silver-border rounded-3xl overflow-hidden flex flex-col md:flex-row">
-        {/* Brand Side (Desktop) */}
-        <div className="hidden md:flex flex-col justify-center p-10 lg:p-12 bg-brand-emerald text-white w-[42%] text-center relative overflow-hidden">
-          <span className="text-xs uppercase tracking-[0.08em] text-emerald-medium font-semibold mb-4">
-            Niralisai Jewels
-          </span>
-          <h1 className="font-heading text-4xl lg:text-5xl font-semibold mb-5 leading-tight">
-            Look Royal. <span className="italic font-medium text-silver-light">Pay Less.</span>
-          </h1>
-          <div className="w-12 h-px bg-brand-silver mx-auto mb-5" />
-          <p className="text-xs font-body text-white/85 leading-relaxed tracking-[0.08em] uppercase mb-10">
-            Heirloom Indian Jewellery for Every Occasion
-          </p>
+    <div className="min-h-[88vh] bg-warm-alabaster flex flex-col items-center justify-center py-10 md:py-16 px-4 sm:px-6 relative overflow-hidden">
+      {/* Subtle Silk Ambient Background */}
+      <div
+        className="pointer-events-none absolute inset-0 opacity-70"
+        style={{
+          background:
+            'radial-gradient(circle at 18% 20%, rgba(11, 59, 46, 0.05) 0%, transparent 45%), radial-gradient(circle at 82% 80%, rgba(154, 165, 177, 0.08) 0%, transparent 45%)',
+        }}
+      />
 
-          <div className="flex flex-col gap-3 items-center">
-            <div className="flex items-center gap-2 text-xs font-semibold tracking-[0.08em] uppercase text-emerald-medium">
-              <ShieldCheck size={15} /> Secure Member Access
+      <div className="relative z-10 w-full max-w-5xl bg-warm-alabaster border border-silver-border rounded-3xl overflow-hidden flex flex-col md:flex-row shadow-[0_24px_60px_-24px_rgba(17,28,26,0.14)]">
+        {/* Editorial Luxury Showcase (Desktop) */}
+        <div className="hidden md:flex flex-col justify-between p-10 lg:p-12 bg-brand-emerald text-white w-[45%] relative overflow-hidden">
+          <Image
+            src="/img/Complete_Bridal_Sets.jpeg"
+            alt="Niralisai Bridal Jewellery"
+            fill
+            sizes="45vw"
+            className="object-cover opacity-25 scale-105"
+            priority
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(165deg, rgba(11,59,46,0.92) 0%, rgba(6,36,28,0.86) 55%, rgba(17,28,26,0.96) 100%)',
+            }}
+          />
+
+          {/* Top Crest */}
+          <div className="relative z-10 flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-full border border-brand-silver/40 flex items-center justify-center bg-white/5">
+              <Gem size={14} className="text-brand-silver" />
+            </span>
+            <span className="text-[11px] uppercase tracking-[0.2em] text-silver-light font-semibold">
+              Niralisai Atelier
+            </span>
+          </div>
+
+          {/* Center Editorial Copy */}
+          <div className="relative z-10 my-8">
+            <h1 className="font-heading text-4xl lg:text-[2.75rem] font-semibold leading-[1.12] mb-4">
+              Heirloom Craft,{' '}
+              <span className="italic font-normal text-silver-light block mt-1">
+                Reserved For You.
+              </span>
+            </h1>
+            <div className="w-12 h-px bg-brand-silver/60 mb-5" />
+            <p className="text-xs font-body text-white/80 leading-relaxed max-w-xs">
+              Access your saved bridal lookbook, track insured deliveries, and enjoy early previews of limited-edition drops.
+            </p>
+          </div>
+
+          {/* Bottom Privileges */}
+          <div className="relative z-10 space-y-2.5 pt-6 border-t border-white/15">
+            <div className="flex items-center gap-2.5 text-[11px] tracking-[0.08em] uppercase text-silver-light">
+              <ShieldCheck size={14} className="text-brand-silver shrink-0" />
+              <span>1-Micron Gold Plated · Hypoallergenic</span>
+            </div>
+            <div className="flex items-center gap-2.5 text-[11px] tracking-[0.08em] uppercase text-silver-light">
+              <Sparkles size={14} className="text-brand-silver shrink-0" />
+              <span>Velvet Keepsake Packaging</span>
             </div>
           </div>
         </div>
 
         {/* Form Side */}
-        <div className="flex-grow p-7 sm:p-10 lg:p-12 bg-warm-alabaster">
-          <div className="mb-7 text-center md:text-left">
-            <h2 className="font-heading text-3xl md:text-4xl font-semibold text-brand-dark mb-1.5">
-              {isRegistering ? 'Create Account' : 'Welcome Back'}
+        <div className="flex-grow p-6 sm:p-10 lg:p-12 bg-warm-alabaster flex flex-col justify-center">
+          {/* Mobile Editorial Eyebrow */}
+          <div className="md:hidden flex items-center justify-center gap-2 mb-4">
+            <Gem size={14} className="text-brand-emerald" />
+            <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-emerald">
+              Niralisai Atelier
+            </span>
+          </div>
+
+          <div className="mb-6 text-center md:text-left">
+            <h2 className="font-heading text-3xl sm:text-4xl font-semibold text-brand-dark mb-1.5">
+              {isRegistering ? 'Create Your Account' : 'Welcome Back'}
             </h2>
-            <p className="text-xs text-brand-silver-deep font-semibold tracking-[0.08em] uppercase">
-              {isRegistering ? 'Join the Niralisai family' : 'Sign in to your account'}
+            <p className="text-xs text-brand-silver-deep font-medium tracking-[0.06em] uppercase">
+              {isRegistering
+                ? 'Join for private previews & effortless checkout'
+                : 'Sign in to view your wishlist & orders'}
             </p>
+          </div>
+
+          {/* Modern Segmented Mode Switcher */}
+          <div className="grid grid-cols-2 p-1 rounded-full bg-brand-cream border border-silver-border mb-6">
+            <button
+              type="button"
+              onClick={() => setMode(false)}
+              className={`py-2.5 rounded-full text-xs font-semibold tracking-[0.08em] uppercase transition-all duration-200 ${
+                !isRegistering
+                  ? 'bg-brand-emerald text-white shadow-sm'
+                  : 'text-brand-silver-deep hover:text-brand-dark'
+              }`}
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode(true)}
+              className={`py-2.5 rounded-full text-xs font-semibold tracking-[0.08em] uppercase transition-all duration-200 ${
+                isRegistering
+                  ? 'bg-brand-emerald text-white shadow-sm'
+                  : 'text-brand-silver-deep hover:text-brand-dark'
+              }`}
+            >
+              Create Account
+            </button>
           </div>
 
           {errors.root?.message && (
@@ -148,69 +241,93 @@ function LoginFormContent() {
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             {isRegistering && (
-              <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-600 tracking-[0.08em] uppercase mb-1.5">
+                  <label className="block text-[11px] font-semibold text-brand-silver-deep tracking-[0.08em] uppercase mb-1.5">
                     Full Name
                   </label>
-                  <input
-                    {...register('name')}
-                    type="text"
-                    className="w-full p-3.5 bg-brand-cream border border-silver-border rounded-xl font-body text-sm text-brand-dark outline-none focus:border-brand-emerald transition-colors"
-                    placeholder="Enter your full name"
-                  />
+                  <div className="relative">
+                    <User
+                      size={16}
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-silver-deep pointer-events-none"
+                    />
+                    <input
+                      {...register('name')}
+                      type="text"
+                      className="w-full pl-10 pr-4 py-3 bg-brand-cream border border-silver-border rounded-xl font-body text-sm text-brand-dark outline-none focus:border-brand-emerald focus:bg-warm-alabaster transition-colors"
+                      placeholder="Aaradhya Sharma"
+                    />
+                  </div>
                   {errors.name && (
                     <p className="text-xs text-red-600 mt-1 font-medium">{errors.name.message}</p>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-gray-600 tracking-[0.08em] uppercase mb-1.5">
-                    Phone Number (Optional)
+                  <label className="block text-[11px] font-semibold text-brand-silver-deep tracking-[0.08em] uppercase mb-1.5">
+                    Phone (Optional)
                   </label>
-                  <input
-                    {...register('phone')}
-                    type="tel"
-                    className="w-full p-3.5 bg-brand-cream border border-silver-border rounded-xl font-body text-sm text-brand-dark outline-none focus:border-brand-emerald transition-colors"
-                    placeholder="+91 98765 43210"
-                  />
+                  <div className="relative">
+                    <Phone
+                      size={16}
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-silver-deep pointer-events-none"
+                    />
+                    <input
+                      {...register('phone')}
+                      type="tel"
+                      className="w-full pl-10 pr-4 py-3 bg-brand-cream border border-silver-border rounded-xl font-body text-sm text-brand-dark outline-none focus:border-brand-emerald focus:bg-warm-alabaster transition-colors"
+                      placeholder="+91 98765 43210"
+                    />
+                  </div>
                 </div>
-              </>
+              </div>
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-gray-600 tracking-[0.08em] uppercase mb-1.5">
+              <label className="block text-[11px] font-semibold text-brand-silver-deep tracking-[0.08em] uppercase mb-1.5">
                 Email Address
               </label>
-              <input
-                {...register('email')}
-                type="email"
-                className="w-full p-3.5 bg-brand-cream border border-silver-border rounded-xl font-body text-sm text-brand-dark outline-none focus:border-brand-emerald transition-colors"
-                placeholder="your@email.com"
-              />
+              <div className="relative">
+                <Mail
+                  size={16}
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-silver-deep pointer-events-none"
+                />
+                <input
+                  {...register('email')}
+                  type="email"
+                  autoComplete="email"
+                  className="w-full pl-10 pr-4 py-3.5 bg-brand-cream border border-silver-border rounded-xl font-body text-sm text-brand-dark outline-none focus:border-brand-emerald focus:bg-warm-alabaster transition-colors"
+                  placeholder="your@email.com"
+                />
+              </div>
               {errors.email && (
                 <p className="text-xs text-red-600 mt-1 font-medium">{errors.email.message}</p>
               )}
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-600 tracking-[0.08em] uppercase mb-1.5">
+              <label className="block text-[11px] font-semibold text-brand-silver-deep tracking-[0.08em] uppercase mb-1.5">
                 Password
               </label>
               <div className="relative">
+                <Lock
+                  size={16}
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-silver-deep pointer-events-none"
+                />
                 <input
                   {...register('password')}
                   type={showPassword ? 'text' : 'password'}
-                  className="w-full p-3.5 bg-brand-cream border border-silver-border rounded-xl font-body text-sm text-brand-dark outline-none focus:border-brand-emerald transition-colors pr-12"
+                  autoComplete={isRegistering ? 'new-password' : 'current-password'}
+                  className="w-full pl-10 pr-12 py-3.5 bg-brand-cream border border-silver-border rounded-xl font-body text-sm text-brand-dark outline-none focus:border-brand-emerald focus:bg-warm-alabaster transition-colors"
                   placeholder="••••••••"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label="Toggle password visibility"
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-brand-emerald"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-brand-silver-deep hover:text-brand-emerald transition-colors"
                 >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
               </div>
               {errors.password && (
@@ -221,41 +338,32 @@ function LoginFormContent() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full bg-brand-emerald text-white py-4 rounded-full font-semibold tracking-[0.08em] uppercase text-xs hover:bg-brand-emerald-dark transition-colors flex items-center justify-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed mt-2"
+              className="group w-full bg-brand-emerald text-white py-4 rounded-full font-semibold tracking-[0.08em] uppercase text-xs hover:bg-brand-emerald-dark transition-colors flex items-center justify-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed mt-2 shadow-sm"
             >
-              {isSubmitting ? 'Processing...' : isRegistering ? 'Create Account' : 'Sign In'}
-              {!isSubmitting && <ArrowRight size={16} />}
+              <span>
+                {isSubmitting
+                  ? 'Authenticating...'
+                  : isRegistering
+                  ? 'Create Member Account'
+                  : 'Sign In to Atelier'}
+              </span>
+              {!isSubmitting && (
+                <ArrowRight
+                  size={15}
+                  className="transition-transform duration-200 group-hover:translate-x-0.5"
+                />
+              )}
             </button>
-
-            <div className="text-center pt-3">
-              <p className="text-xs text-gray-600 font-body">
-                {isRegistering ? 'Already have an account?' : "Don't have an account?"}{' '}
-                <button
-                  type="button"
-                  onClick={toggleMode}
-                  className="text-brand-emerald font-semibold hover:underline"
-                >
-                  {isRegistering ? 'Sign In' : 'Create Account'}
-                </button>
-              </p>
-            </div>
           </form>
-
-          <div className="mt-8 flex items-center gap-3 text-center justify-center py-3.5 bg-brand-cream rounded-xl border border-silver-border">
-            <Sparkles size={15} className="text-brand-emerald" />
-            <p className="text-xs text-brand-dark font-semibold tracking-[0.08em] uppercase">
-              Member Exclusive Privileges &amp; Fast Checkout
-            </p>
-          </div>
         </div>
       </div>
 
-      <div className="mt-6">
+      <div className="relative z-10 mt-6">
         <Link
           href="/"
-          className="text-xs text-gray-600 font-semibold uppercase tracking-[0.08em] hover:text-brand-emerald transition-colors flex items-center gap-2"
+          className="text-xs text-brand-silver-deep font-semibold uppercase tracking-[0.08em] hover:text-brand-emerald transition-colors flex items-center gap-2"
         >
-          <ArrowRight size={14} className="rotate-180" /> Back to Shopping
+          <ArrowRight size={14} className="rotate-180" /> Return to Collection
         </Link>
       </div>
     </div>

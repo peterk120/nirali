@@ -2,21 +2,19 @@ const crypto = require('crypto');
 const { logActivity } = require('../utils/logger');
 
 const createOrder = async (req, res) => {
-  console.log('📦 LOG: Received Order Request:', JSON.stringify(req.body, null, 2));
+  const decrementedItems = [];
   try {
     const Order = req.dbModels.Order;
     const User = req.dbModels.User;
-    
-    const { 
-      items, 
-      shippingAddress, 
-      billingAddress, 
+    const Product = req.dbModels.Product;
+    const Coupon = req.dbModels.Coupon;
+    const StoreSettings = req.dbModels.StoreSettings;
+
+    const {
+      items,
+      shippingAddress,
+      billingAddress,
       paymentMethod,
-      subtotal,
-      tax,
-      shippingCost,
-      discount,
-      total,
       couponCode,
       notes,
       giftNote,
@@ -24,7 +22,176 @@ const createOrder = async (req, res) => {
       courierPartner
     } = req.body;
 
-    const userId = req.user.id;
+    if (!Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Order must contain at least one item',
+        statusCode: 400
+      });
+    }
+
+    const rollbackStock = async () => {
+      for (const dec of decrementedItems) {
+        try {
+          await Product.findByIdAndUpdate(dec.productId, { $inc: { stock: dec.quantity } });
+        } catch (rollbackErr) {
+          console.error('Stock rollback failed:', rollbackErr.message);
+        }
+      }
+    };
+
+    const normalizedItems = [];
+    let serverSubtotal = 0;
+
+    for (const item of items) {
+      const qty = Number(item.quantity);
+      if (!item.productId || !Number.isInteger(qty) || qty <= 0) {
+        await rollbackStock();
+        return res.status(400).json({
+          success: false,
+          message: 'Each item must have a valid productId and positive integer quantity',
+          statusCode: 400
+        });
+      }
+
+      const product = await Product.findById(item.productId);
+      if (!product) {
+        await rollbackStock();
+        return res.status(404).json({
+          success: false,
+          message: `Product not found: ${item.productId}`,
+          statusCode: 404
+        });
+      }
+
+      const updatedProduct = await Product.findOneAndUpdate(
+        { _id: product._id, stock: { $gte: qty } },
+        { $inc: { stock: -qty } },
+        { new: true }
+      );
+
+      if (!updatedProduct) {
+        await rollbackStock();
+        return res.status(400).json({
+          success: false,
+          message: `Insufficient stock for ${product.name}`,
+          statusCode: 400
+        });
+      }
+
+      decrementedItems.push({ productId: product._id, quantity: qty });
+
+      const unitPrice = Number(product.price);
+      const rentalDays = Math.max(1, Number(item.rentalDays || 1));
+      const totalPrice = unitPrice * qty * rentalDays;
+      serverSubtotal += totalPrice;
+
+      normalizedItems.push({
+        productId: product._id,
+        productName: product.name,
+        productImage: (product.images && product.images[0]) || product.image || item.productImage || '',
+        quantity: qty,
+        unitPrice,
+        totalPrice,
+        rentalDays,
+        variantId: item.variantId || null,
+        size: item.size || 'Standard',
+        color: item.color || null
+      });
+    }
+
+    let serverDiscount = 0;
+    let appliedCouponCode;
+
+    if (couponCode && String(couponCode).trim()) {
+      const normalizedCode = String(couponCode).trim().toUpperCase();
+      const coupon = await Coupon.findOne({ code: normalizedCode, isActive: true });
+
+      if (!coupon) {
+        await rollbackStock();
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid or inactive coupon code',
+          statusCode: 400
+        });
+      }
+
+      if (coupon.expiresAt && new Date(coupon.expiresAt) < new Date()) {
+        await rollbackStock();
+        return res.status(400).json({
+          success: false,
+          message: 'This coupon has expired',
+          statusCode: 400
+        });
+      }
+
+      if (coupon.usageLimit > 0 && coupon.usedCount >= coupon.usageLimit) {
+        await rollbackStock();
+        return res.status(400).json({
+          success: false,
+          message: 'Coupon usage limit reached',
+          statusCode: 400
+        });
+      }
+
+      if (serverSubtotal < (coupon.minOrderAmount || 0)) {
+        await rollbackStock();
+        return res.status(400).json({
+          success: false,
+          message: `Minimum order of ₹${coupon.minOrderAmount} required for this coupon`,
+          statusCode: 400
+        });
+      }
+
+      serverDiscount =
+        coupon.discountType === 'percentage'
+          ? Math.round((serverSubtotal * coupon.discountValue) / 100)
+          : coupon.discountValue;
+
+      if (coupon.maxDiscount > 0) {
+        serverDiscount = Math.min(serverDiscount, coupon.maxDiscount);
+      }
+      serverDiscount = Math.min(serverDiscount, serverSubtotal);
+      appliedCouponCode = coupon.code;
+
+      await Coupon.findByIdAndUpdate(coupon._id, { $inc: { usedCount: 1 } });
+    }
+
+    const settings = StoreSettings ? await StoreSettings.findOne({ key: 'default' }) : null;
+    const freeThreshold = settings?.shippingConfig?.freeShippingThreshold ?? 499;
+    const defaultShippingCost = settings?.shippingConfig?.defaultShippingCost ?? 99;
+    const selectedCourierObj =
+      courierPartner && Array.isArray(settings?.courierPartners)
+        ? settings.courierPartners.find((c) => c.name === courierPartner && c.isActive !== false)
+        : null;
+
+    let serverShippingCost = 0;
+    if (selectedCourierObj) {
+      serverShippingCost =
+        selectedCourierObj.baseRate > 0
+          ? Number(selectedCourierObj.baseRate)
+          : serverSubtotal >= freeThreshold
+          ? 0
+          : defaultShippingCost;
+    } else {
+      serverShippingCost = serverSubtotal >= freeThreshold ? 0 : defaultShippingCost;
+    }
+
+    const serverTax = 0;
+    const serverTotal = Math.max(0, serverSubtotal - serverDiscount + serverShippingCost + serverTax);
+
+    const isGuest = !req.user?.id;
+    if (isGuest && (!shippingAddress?.email || !shippingAddress?.phone)) {
+      await rollbackStock();
+      return res.status(400).json({
+        success: false,
+        message: 'Email and phone number are required for guest checkout',
+        statusCode: 400
+      });
+    }
+
+    const userId = isGuest ? 'guest' : req.user.id;
+    const guestAccessToken = isGuest ? crypto.randomBytes(24).toString('hex') : undefined;
 
     // Generate unique order number
     const prefix = req.body.orderNumberPrefix || 'ORD';
@@ -34,20 +201,21 @@ const createOrder = async (req, res) => {
 
     const newOrder = await Order.create({
       userId,
+      isGuest,
+      guestEmail: isGuest ? shippingAddress.email : undefined,
+      guestPhone: isGuest ? shippingAddress.phone : undefined,
+      guestAccessToken,
       orderNumber,
-      items: items.map(item => ({
-        ...item,
-        totalPrice: item.totalPrice || (item.unitPrice * item.quantity * (item.rentalDays || 1))
-      })),
-      subtotal,
-      tax,
-      shippingCost,
-      discount,
-      total,
+      items: normalizedItems,
+      subtotal: serverSubtotal,
+      tax: serverTax,
+      shippingCost: serverShippingCost,
+      discount: serverDiscount,
+      total: serverTotal,
       paymentMethod,
       shippingAddress,
       billingAddress: billingAddress || shippingAddress,
-      couponCode,
+      couponCode: appliedCouponCode,
       notes,
       giftNote,
       giftWrap,
@@ -62,12 +230,13 @@ const createOrder = async (req, res) => {
       }]
     });
 
-    // Clear the user's cart after successful order placement
-    try {
-      await User.findByIdAndUpdate(userId, { $set: { cart: [] } });
-      console.log(`🛒 Cart cleared for user ${userId} after order #${orderNumber}`);
-    } catch (cartError) {
-      console.warn(`⚠️ Failed to clear cart for user ${userId}:`, cartError.message);
+    // Clear the logged-in user's cart after successful order placement
+    if (!isGuest) {
+      try {
+        await User.findByIdAndUpdate(userId, { $set: { cart: [] } });
+      } catch (cartError) {
+        console.warn(`⚠️ Failed to clear cart for user ${userId}:`, cartError.message);
+      }
     }
 
     res.status(201).json({

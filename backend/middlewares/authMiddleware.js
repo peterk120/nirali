@@ -1,6 +1,9 @@
 const jwt = require('jsonwebtoken');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'nirali-sai-boutique-secret-key-for-dev';
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET && process.env.NODE_ENV === 'production') {
+  throw new Error('JWT_SECRET environment variable is required in production');
+}
 
 exports.protect = async (req, res, next) => {
   try {
@@ -53,3 +56,28 @@ exports.authorize = (...roles) => {
 exports.verifyUser = [exports.protect, exports.authorize('user')];
 exports.verifyAdmin = [exports.protect, exports.authorize('admin')];
 exports.verifySalesOrAdmin = [exports.protect, exports.authorize('sales', 'admin')];
+
+exports.optionalProtect = async (req, res, next) => {
+  try {
+    const User = req.dbModels.User;
+    let token;
+    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
+      token = req.headers.authorization.split(' ')[1];
+    }
+    if (!token) {
+      req.user = null;
+      return next();
+    }
+    const decoded = jwt.verify(token, JWT_SECRET);
+    const user = await User.findById(decoded.id);
+    if (user && user.status !== 'disabled' && user.activeSessions.includes(decoded.jti)) {
+      req.user = decoded;
+    } else {
+      req.user = null;
+    }
+    return next();
+  } catch {
+    req.user = null;
+    return next();
+  }
+};

@@ -137,25 +137,25 @@ export default function ProductCard({
       {/* Image Area (Compact Zero-CLS aspect) */}
       <div className="aspect-square md:aspect-[4/4.5] relative overflow-hidden bg-brand-cream border-b border-silver-border">
         {/* Badges */}
-        <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
+        <div className="absolute top-2 left-2 sm:top-3 sm:left-3 flex flex-col gap-1 z-10">
           {isNew && (
-            <span className="bg-brand-rose-deep text-white text-[11px] uppercase tracking-[0.08em] px-2.5 py-1 rounded font-semibold">
+            <span className="bg-brand-rose-deep text-white text-[10px] sm:text-[11px] uppercase tracking-[0.08em] px-2 sm:px-2.5 py-0.5 sm:py-1 rounded font-semibold">
               New
             </span>
           )}
           {discount > 0 && (
-            <span className="bg-brand-teal text-white text-[11px] uppercase tracking-[0.08em] px-2.5 py-1 rounded font-semibold tabular-nums">
+            <span className="bg-brand-teal text-white text-[10px] sm:text-[11px] uppercase tracking-[0.08em] px-2 sm:px-2.5 py-0.5 sm:py-1 rounded font-semibold tabular-nums">
               {discount}% OFF
             </span>
           )}
         </div>
 
         {/* Action Icons Area */}
-        <div className="absolute top-3 right-3 flex flex-col gap-2 z-20">
+        <div className="absolute top-2 right-2 sm:top-3 sm:right-3 flex flex-col gap-1.5 sm:gap-2 z-20">
           <button
             onClick={handleWishlist}
             aria-label={isWishlisted ? `Remove ${name} from wishlist` : `Add ${name} to wishlist`}
-            className={`relative w-9 h-9 rounded-full border border-silver-border flex items-center justify-center transition-colors duration-300 ${
+            className={`relative w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-silver-border flex items-center justify-center transition-colors duration-300 ${
               isWishlisted
                 ? 'bg-brand-rose-deep text-white border-brand-rose-deep'
                 : 'bg-warm-alabaster/95 text-gray-700 hover:text-brand-rose-deep'
@@ -170,7 +170,7 @@ export default function ProductCard({
           <button
             onClick={handleQuickView}
             aria-label={`Quick view ${name}`}
-            className="w-9 h-9 rounded-full border border-silver-border bg-warm-alabaster/95 text-gray-700 hover:text-brand-teal flex items-center justify-center transition-colors duration-300 md:hidden"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-silver-border bg-warm-alabaster/95 text-gray-700 hover:text-brand-teal flex items-center justify-center transition-colors duration-300 md:hidden"
           >
             <Eye size={16} />
           </button>
@@ -237,7 +237,7 @@ export default function ProductCard({
       </div>
 
       {/* Info Area */}
-      <div className="p-3.5 md:p-4 flex flex-col gap-1 flex-grow text-left">
+      <div className="p-2.5 sm:p-3.5 md:p-4 flex flex-col gap-1 flex-grow text-left">
         {/* Chips & Stock */}
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex gap-1.5 flex-wrap">
@@ -271,7 +271,7 @@ export default function ProductCard({
         </Link>
 
         {/* Subtle Scale & Styling Context */}
-        <p className="text-[11px] text-gray-500 font-medium tracking-wide">
+        <p className="text-[11px] text-gray-500 font-medium tracking-wide truncate">
           {scaleContext}
         </p>
 
@@ -294,11 +294,11 @@ export default function ProductCard({
           <span className="text-xs text-gray-600 font-body tabular-nums">({reviewCount})</span>
         </div>
 
-        <div className="flex items-baseline justify-between mt-auto pt-2 tabular-nums">
-          <div className="flex items-baseline gap-2">
-            <span className="text-lg font-semibold text-brand-dark">₹{price.toLocaleString()}</span>
+        <div className="flex items-baseline justify-between mt-auto pt-1.5 sm:pt-2 tabular-nums">
+          <div className="flex items-baseline gap-1.5 sm:gap-2">
+            <span className="text-base sm:text-lg font-semibold text-brand-dark">₹{price.toLocaleString()}</span>
             {originalPrice && originalPrice > price && (
-              <span className="text-xs text-gray-500 line-through">₹{originalPrice.toLocaleString()}</span>
+              <span className="text-[11px] sm:text-xs text-gray-500 line-through">₹{originalPrice.toLocaleString()}</span>
             )}
           </div>
 
@@ -313,7 +313,7 @@ export default function ProductCard({
         <button
           onClick={handleAddToCart}
           disabled={isOutOfStock}
-          className={`mt-3 w-full py-3 rounded-xl font-body text-xs tracking-[0.08em] uppercase font-semibold flex items-center justify-center gap-2 transition-colors md:hidden ${
+          className={`mt-2.5 w-full py-2.5 sm:py-3 rounded-xl font-body text-[11px] sm:text-xs tracking-[0.08em] uppercase font-semibold flex items-center justify-center gap-1.5 sm:gap-2 transition-colors md:hidden ${
             isOutOfStock
               ? 'bg-gray-100 text-gray-500 cursor-not-allowed'
               : 'bg-brand-teal text-white hover:bg-brand-teal-dark'

@@ -9,6 +9,7 @@ import { CheckCircle2, ShoppingBag, ArrowRight, Package, Calendar } from 'lucide
 function SuccessContent() {
   const searchParams = useSearchParams();
   const orderId = searchParams.get('orderId');
+  const orderTotal = searchParams.get('total');
   const [deliveryDate, setDeliveryDate] = useState('');
 
   useEffect(() => {
@@ -50,7 +51,13 @@ function SuccessContent() {
           transition={{ delay: 0.25, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           className="text-gray-600 font-body text-sm md:text-base mb-10 max-w-md mx-auto"
         >
-          Your order <span className="font-semibold text-brand-dark tabular-nums">#{orderId || 'NR-CONFIRMED'}</span> has been placed successfully. A confirmation email is on its way to you.
+          Your order <span className="font-semibold text-brand-dark tabular-nums">#{orderId || 'NR-CONFIRMED'}</span>
+          {orderTotal ? (
+            <>
+              {' '}for <span className="font-semibold text-brand-dark tabular-nums">₹{Number(orderTotal).toLocaleString()}</span>
+            </>
+          ) : null}{' '}
+          has been placed successfully. A confirmation email is on its way to you.
         </motion.p>
 
         {/* Order Details Card */}

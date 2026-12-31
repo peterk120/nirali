@@ -9,6 +9,7 @@ import VipDrawer from './VipDrawer';
 import SearchSpotlight from './SearchSpotlight';
 import SilkScroll from './SilkScroll';
 import FestiveOverlay from './FestiveOverlay';
+import RouteProgressBar from './RouteProgressBar';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -28,6 +29,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
         disableTransitionOnChange
       >
         <SilkScroll />
+        <RouteProgressBar />
         <FestiveOverlay />
         {children}
         <Toaster

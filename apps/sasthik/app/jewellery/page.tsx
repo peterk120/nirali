@@ -142,7 +142,7 @@ export default function AllProductsPage() {
         </div>
       </div>
 
-      <div className="container mx-auto px-6 py-10 md:py-12">
+      <div className="container mx-auto px-4 sm:px-6 py-7 md:py-12">
         <div className="flex flex-col md:flex-row gap-10 lg:gap-12">
           {/* Sidebar Filters (Desktop) */}
           <aside className="hidden md:block w-64 shrink-0">
@@ -235,7 +235,7 @@ export default function AllProductsPage() {
                 )}
               </div>
             ) : (
-              <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-8 md:gap-x-7 md:gap-y-12">
+              <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-x-6 sm:gap-y-10 md:gap-x-7 md:gap-y-12">
                 {filteredProducts.map((p) => (
                   <ProductCard key={p.id || p._id} {...p} id={p.id || p._id} />
                 ))}

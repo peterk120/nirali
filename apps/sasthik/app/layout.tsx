@@ -10,6 +10,10 @@ import Providers from '../components/Providers';
 import PageTransition from '../components/PageTransition';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://niralisai.com'),
+  alternates: {
+    canonical: './',
+  },
   title: {
     default: 'Niralisai Jewels | Artisanal Indian & Bridal Jewellery',
     template: '%s | Niralisai Jewels'

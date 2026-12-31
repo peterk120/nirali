@@ -9,15 +9,15 @@ const {
   getMyOrders,
   trackOrderPublic
 } = require('../controllers/orderController');
-const { protect } = require('../middlewares/authMiddleware');
+const { protect, optionalProtect } = require('../middlewares/authMiddleware');
 
 const router = express.Router();
 
 // Public order tracking (orderNumber + phone/email verification)
 router.get('/track', trackOrderPublic);
 
-// User routes
-router.post('/', protect, createOrder);
+// User & Guest routes
+router.post('/', optionalProtect, createOrder);
 router.get('/my-orders', protect, getMyOrders);
 
 // Admin routes

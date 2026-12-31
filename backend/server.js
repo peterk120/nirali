@@ -12,6 +12,8 @@ const wishlistRoutes = require('./routes/wishlistRoutes');
 const subscriberRoutes = require('./routes/subscriberRoutes');
 const settingsRoutes = require('./routes/settingsRoutes');
 const couponRoutes = require('./routes/couponRoutes');
+const paymentRoutes = require('./routes/paymentRoutes');
+const { razorpayWebhook } = require('./controllers/paymentController');
 
 const tenantMiddleware = require('./middlewares/tenantMiddleware');
 
@@ -22,6 +24,15 @@ const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/sashti
 // Middleware
 app.use(helmet());
 app.use(cors());
+
+// Razorpay webhook requires raw body bytes BEFORE express.json()
+app.post(
+  '/api/payments/razorpay/webhook',
+  express.raw({ type: 'application/json' }),
+  tenantMiddleware,
+  razorpayWebhook
+);
+
 app.use(express.json());
 app.use(tenantMiddleware);
 
@@ -40,6 +51,7 @@ app.use('/api/wishlist', wishlistRoutes);
 app.use('/api/subscribers', subscriberRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/coupons', couponRoutes);
+app.use('/api/payments', paymentRoutes);
 
 app.get('/health', (req, res) => {
   res.status(200).json({ status: 'OK', message: 'Server is running' });

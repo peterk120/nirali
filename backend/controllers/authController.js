@@ -2,7 +2,10 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const { logActivity } = require('../utils/logger');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'nirali-sai-boutique-secret-key-for-dev';
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET && process.env.NODE_ENV === 'production') {
+  throw new Error('JWT_SECRET environment variable is required in production');
+}
 const JWT_EXPIRES_IN = '7d';
 
 // Helper function to sign token
