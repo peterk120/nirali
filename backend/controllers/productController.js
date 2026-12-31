@@ -20,9 +20,21 @@ const getProducts = async (req, res) => {
     }
     if (brand) queryObj.brand = brand;
     
-    if (search) {
-      // Use text search for performance and relevance
-      queryObj.$text = { $search: search };
+    if (search && String(search).trim()) {
+      const raw = String(search).trim();
+      const escaped = raw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const stem = escaped.length > 3 && escaped.toLowerCase().endsWith('s')
+        ? escaped.slice(0, -1)
+        : escaped;
+      const searchRegex = new RegExp(stem, 'i');
+      queryObj.$or = [
+        { name: searchRegex },
+        { category: searchRegex },
+        { material: searchRegex },
+        { style: searchRegex },
+        { tags: searchRegex },
+        { description: searchRegex },
+      ];
     }
 
     // Default fields for listing views to reduce payload size
@@ -59,23 +71,37 @@ const getSuggestions = async (req, res) => {
   try {
     const Product = req.dbModels.Product;
     const { q } = req.query;
-    if (!q) return res.status(200).json({ success: true, data: [] });
+    const raw = String(q || '').trim();
+    if (raw.length < 3) return res.status(200).json({ success: true, data: [] });
 
-    const regex = new RegExp(q, 'i');
-    
+    const escaped = raw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const stem = escaped.length > 3 && escaped.toLowerCase().endsWith('s')
+      ? escaped.slice(0, -1)
+      : escaped;
+    const regex = new RegExp(stem, 'i');
+
     const [categories, names] = await Promise.all([
       Product.distinct('category', { category: regex }),
-      Product.find({ name: regex }).limit(5).select('name _id category')
+      Product.find({
+        $or: [{ name: regex }, { category: regex }, { material: regex }, { style: regex }],
+      })
+        .limit(6)
+        .select('name _id slug category'),
     ]);
 
     const suggestions = [
-      ...categories.map(c => ({ type: 'category', text: c })),
-      ...names.map(n => ({ type: 'product', text: n.name, id: n._id, category: n.category }))
+      ...categories.map((c) => ({ type: 'category', text: c })),
+      ...names.map((n) => ({
+        type: 'product',
+        text: n.name,
+        id: n.slug || n._id,
+        category: n.category,
+      })),
     ];
 
     res.status(200).json({
       success: true,
-      data: suggestions.slice(0, 8)
+      data: suggestions.slice(0, 8),
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

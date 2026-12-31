@@ -18,6 +18,20 @@ router.get('/', async (req, res) => {
   }
 });
 
+router.get('/my', protect, async (req, res) => {
+  try {
+    const Review = req.dbModels.Review;
+    const reviews = await Review.find({ userId: String(req.user.id) }).select('productId');
+    const productIds = Array.from(new Set(reviews.map((r) => String(r.productId))));
+    res.status(200).json({
+      success: true,
+      data: { productIds },
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
 router.post('/', protect, async (req, res) => {
   try {
     const Review = req.dbModels.Review;

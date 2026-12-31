@@ -12,6 +12,7 @@ import {
 import { useWishlistStore } from '@/lib/stores/wishlistStore';
 import { useCartStore } from '@/lib/stores/cartStore';
 import { useAuthStore } from '@/lib/stores/authStore';
+import { getPublicStoreSettings } from '@/lib/api';
 import { toast } from 'react-hot-toast';
 
 const navItems = [
@@ -37,12 +38,24 @@ export default function Navbar() {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [isFestiveActive, setIsFestiveActive] = useState(false);
   const { isLoggedIn, user, logout } = useAuthStore();
   const { items: wishlistItems, fetchWishlist } = useWishlistStore();
   const { items: cartItems, fetchCart, openDrawer } = useCartStore();
 
   useEffect(() => {
     setMounted(true);
+    const loadFestive = () => {
+      getPublicStoreSettings()
+        .then((res) => {
+          const active = res.success && res.data?.festiveTheme?.activeTheme;
+          setIsFestiveActive(Boolean(active && active !== 'none'));
+        })
+        .catch(() => {});
+    };
+    loadFestive();
+    window.addEventListener('festive-theme-updated', loadFestive);
+    return () => window.removeEventListener('festive-theme-updated', loadFestive);
   }, []);
   
   const pathname = usePathname();
@@ -60,16 +73,18 @@ export default function Navbar() {
     setShowSuggestions(false);
   }, [pathname]);
 
-  // Handle Suggestions Fetching
+  // Handle Suggestions Fetching (after 3+ letters)
   useEffect(() => {
-    if (searchQuery.length < 2) {
+    const trimmed = searchQuery.trim();
+    if (trimmed.length < 3) {
       setSuggestions([]);
+      setShowSuggestions(false);
       return;
     }
 
     const timer = setTimeout(async () => {
       try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api'}/products/suggest?q=${searchQuery}`);
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api'}/products/suggest?q=${encodeURIComponent(trimmed)}`);
         const data = await response.json();
         if (data.success) {
           setSuggestions(data.data);
@@ -165,12 +180,16 @@ export default function Navbar() {
 
                 {/* Profile Dropdown */}
                 <div className="absolute right-0 top-full pt-3 z-[100] opacity-0 invisible group-hover/account:opacity-100 group-hover/account:visible transition-all duration-300 transform translate-y-2 group-hover/account:translate-y-0">
-                  <div className="w-56 bg-warm-alabaster shadow-luxury rounded-xl border border-silver-border overflow-hidden">
-                    <div className="p-4 bg-teal-light/20 border-b border-teal-light">
-                      <p className="text-[10px] text-gray-500 uppercase tracking-widest mb-1">Welcome back,</p>
-                      <p className="text-sm font-heading text-brand-dark truncate">{user?.name}</p>
+                  <div className="w-60 bg-warm-alabaster shadow-lg rounded-2xl border border-silver-border overflow-hidden">
+                    <div className="px-4 py-3.5 bg-brand-cream border-b border-silver-border">
+                      <p className="text-[10px] text-brand-silver-deep uppercase tracking-[0.12em] font-semibold mb-0.5">
+                        Welcome back
+                      </p>
+                      <p className="text-base font-heading font-semibold text-brand-dark capitalize truncate">
+                        {user?.name || 'Member'}
+                      </p>
                     </div>
-                    <div className="py-2">
+                    <div className="py-1.5">
                       {[
                         { label: 'My Profile', icon: User, href: '/profile' },
                         { label: 'My Orders', icon: Package, href: '/orders' },
@@ -178,23 +197,24 @@ export default function Navbar() {
                         { label: 'My Wishlist', icon: Heart, href: '/wishlist' },
                         { label: 'Settings', icon: Settings, href: '/settings' },
                       ].map((item) => (
-                        <Link 
+                        <Link
                           key={item.label}
                           href={item.href as any}
-                          className="flex items-center gap-3 px-4 py-2.5 text-[12px] text-gray-600 hover:bg-teal-light/40 hover:text-brand-teal transition-colors group/item"
+                          className="flex items-center gap-3 px-4 py-2.5 text-xs font-medium text-brand-dark hover:bg-brand-cream hover:text-brand-emerald transition-colors group/item"
                         >
-                          <item.icon size={14} className="text-brand-rose-gold group-hover/item:scale-110 transition-transform" />
-                          {item.label}
-                          <ChevronRight size={10} className="ml-auto opacity-0 group-hover/item:opacity-100 -translate-x-2 group-hover/item:translate-x-0 transition-all" />
+                          <item.icon size={15} className="text-brand-emerald shrink-0" />
+                          <span>{item.label}</span>
+                          <ChevronRight size={12} className="ml-auto text-brand-silver-deep opacity-0 group-hover/item:opacity-100 transition-opacity" />
                         </Link>
                       ))}
                     </div>
-                    <div className="p-2 border-t border-teal-light bg-gray-50">
-                      <button 
+                    <div className="p-2 border-t border-silver-border bg-brand-cream/60">
+                      <button
+                        type="button"
                         onClick={handleLogout}
-                        className="w-full flex items-center justify-center gap-2 py-2 text-[11px] font-bold text-red-500 hover:bg-red-50 rounded-lg transition-colors uppercase tracking-widest"
+                        className="w-full flex items-center justify-center gap-2 py-2 text-[11px] font-semibold text-red-600 hover:bg-red-50 rounded-xl transition-colors uppercase tracking-[0.08em]"
                       >
-                        <LogOut size={14} /> Logout
+                        <LogOut size={13} /> Sign Out
                       </button>
                     </div>
                   </div>
@@ -219,23 +239,24 @@ export default function Navbar() {
               className="flex items-center gap-1.5 font-medium text-gray-700 hover:text-brand-teal transition-colors"
               aria-label="Open shopping bag"
             >
-              <div className="relative">
-                <ShoppingBag size={14} className="text-brand-teal" />
-                {mounted && cartItems.length > 0 && (
-                  <span className="absolute -top-1.5 -right-2 bg-brand-rose-deep text-white text-[10px] font-bold min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center">
-                    {cartItems.length}
-                  </span>
-                )}
-              </div>
-              Cart
+              <ShoppingBag size={14} className="text-brand-teal" />
+              Cart ({mounted ? cartItems.length : 0})
             </button>
           </div>
         </div>
       </div>
 
       {/* ── ROW 2: Logo & Search (Sticky Frosted Minimal Header on scroll) ── */}
-      <div className={`px-4 md:px-12 transition-colors duration-300 ${scrolled ? 'fixed top-0 left-0 right-0 py-2 bg-[#FAF9F6]/95 backdrop-blur-sm border-b border-silver-border z-50' : 'relative py-2.5 md:py-3 bg-warm-alabaster border-b border-silver-border'}`}>
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4 md:gap-16">
+      <div className={`px-4 md:px-12 overflow-hidden transition-colors duration-300 ${scrolled ? 'fixed top-0 left-0 right-0 py-2 bg-[#FAF9F6]/95 backdrop-blur-sm border-b border-silver-border z-50' : 'relative py-2.5 md:py-3 bg-warm-alabaster border-b border-silver-border'}`}>
+        {isFestiveActive && (
+          <img
+            src="/festive/festive-crackers.svg"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-55"
+          />
+        )}
+        <div className="relative z-10 max-w-7xl mx-auto flex items-center justify-between gap-4 md:gap-16">
           
           {/* Mobile Menu Trigger */}
           <button 
@@ -496,88 +517,141 @@ export default function Navbar() {
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
               className="fixed inset-y-0 left-0 w-[85%] max-w-sm bg-warm-alabaster z-[110] md:hidden flex flex-col shadow-2xl"
             >
-              <div className="p-6 border-b border-teal-light flex justify-between items-center bg-teal-light/20">
-                <div className="flex items-center gap-2">
-                   <div className="w-8 h-8 bg-brand-teal rounded flex items-center justify-center text-white rotate-45">
-                      <span className="-rotate-45 text-sm font-heading">N</span>
-                   </div>
-                   <span className="font-heading text-xl text-brand-teal uppercase tracking-tighter">Niralisai</span>
-                </div>
-                <button
-                  type="button"
-                  aria-label="Close navigation menu"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="p-2 bg-white rounded-full shadow-sm"
-                >
-                  <X size={20} className="text-gray-400" />
-                </button>
-              </div>
-
-              <div className="flex-grow overflow-y-auto py-3">
-                <div className="px-6 py-3 flex flex-col gap-4">
-                   {navItems.map((item) => (
-                      <Link 
-                        key={item.name} 
-                        href={item.href as any}
-                        className="flex items-center justify-between group"
-                      >
-                         <span className="font-body text-sm uppercase tracking-[0.1em] text-brand-dark group-hover:text-brand-teal font-medium transition-colors">{item.name}</span>
-                         <ArrowRight size={14} className="text-gray-300 group-hover:text-brand-teal group-hover:translate-x-1 transition-all" />
-                      </Link>
-                   ))}
-                </div>
-
-                <div className="mt-8 pt-8 border-t border-teal-light px-6 space-y-6">
-                   <Link href={"/wishlist" as any} className="flex items-center gap-4 text-brand-dark font-body text-sm tracking-wide">
-                      <Heart size={18} className="text-brand-rose-gold" /> My Wishlist
-                   </Link>
-                   <Link href={"/track-order" as any} className="flex items-center gap-4 text-brand-dark font-body text-sm tracking-wide">
-                      <Truck size={18} className="text-brand-rose-gold" /> Track Order
-                   </Link>
-                    <a 
-                      href="https://share.google/MHAIIcO5uzrsAp2xv" 
-                      target="_blank" 
-                      rel="noopener noreferrer" 
-                      className="flex items-center gap-4 text-brand-dark font-body text-sm tracking-wide"
-                    >
-                       <MapPin size={18} className="text-brand-rose-gold" /> Store Locator
-                    </a>
-                </div>
-              </div>
-
-              <div className="p-6 border-t border-teal-light bg-teal-light/10">
-                {mounted && isLoggedIn ? (
-                  <div className="flex flex-col gap-1">
-                    <p className="px-4 text-[10px] font-body text-gray-500 uppercase tracking-widest mb-3">My Account</p>
-                    {[
-                      { label: 'My Profile', icon: User, href: '/profile' },
-                      { label: 'My Orders', icon: Package, href: '/orders' },
-                      { label: 'Saved Addresses', icon: Map, href: '/addresses' },
-                      { label: 'My Wishlist', icon: Heart, href: '/wishlist' },
-                      { label: 'Settings', icon: Settings, href: '/settings' },
-                    ].map((item) => (
-                      <Link 
-                        key={item.label}
-                        href={item.href as any}
-                        onClick={() => setIsMobileMenuOpen(false)}
-                        className="flex items-center gap-4 px-4 py-3.5 text-[13px] text-gray-700 hover:bg-white rounded-xl transition-all font-body"
-                      >
-                        <item.icon size={18} className="text-brand-rose-gold" />
-                        {item.label}
-                        <ChevronRight size={14} className="ml-auto text-gray-300" />
-                      </Link>
-                    ))}
-                    <button 
-                      onClick={() => { handleLogout(); setIsMobileMenuOpen(false); }}
-                      className="w-full flex items-center justify-center gap-3 py-4 mt-6 bg-red-50 text-red-500 rounded-xl font-bold tracking-widest uppercase text-[10px] shadow-sm border border-red-100"
-                    >
-                      <LogOut size={16} /> Logout
-                    </button>
+              {/* Top Header & Quick Member Bar (Sasthik Warm Alabaster & Brand Cream) */}
+              <div className="bg-brand-cream border-b border-silver-border px-5 pt-5 pb-4 shrink-0">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-2">
+                    <div className="w-7 h-7 bg-brand-teal rounded-sm flex items-center justify-center text-white rotate-45">
+                      <span className="-rotate-45 text-xs font-heading">N</span>
+                    </div>
+                    <span className="font-heading text-lg font-semibold text-brand-dark tracking-tight">
+                      Niralisai
+                    </span>
                   </div>
+                  <button
+                    type="button"
+                    aria-label="Close navigation menu"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="p-1.5 rounded-full bg-warm-alabaster border border-silver-border text-brand-silver-deep hover:text-brand-dark transition-colors"
+                  >
+                    <X size={17} />
+                  </button>
+                </div>
+
+                {mounted && isLoggedIn ? (
+                  <>
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <p className="font-body text-sm font-semibold text-brand-dark capitalize truncate">
+                        Welcome, {user?.name?.split(' ')[0] || 'Member'}
+                      </p>
+                      <Link
+                        href={"/profile" as any}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="text-xs font-semibold text-brand-teal hover:underline shrink-0"
+                      >
+                        My Profile &rsaquo;
+                      </Link>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2">
+                      {[
+                        { label: 'Orders', href: '/orders' },
+                        { label: 'Wishlist', href: '/wishlist' },
+                        { label: 'Addresses', href: '/addresses' },
+                      ].map((pill) => (
+                        <Link
+                          key={pill.label}
+                          href={pill.href as any}
+                          onClick={() => setIsMobileMenuOpen(false)}
+                          className="py-1.5 px-2 rounded-full bg-warm-alabaster border border-silver-border text-[11px] font-body font-semibold text-center text-brand-dark hover:border-brand-teal hover:text-brand-teal transition-colors"
+                        >
+                          {pill.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </>
                 ) : (
-                  <Link href="/login" onClick={() => setIsMobileMenuOpen(false)} className="block w-full py-4 bg-brand-teal text-white rounded-xl font-bold tracking-widest uppercase text-[10px] shadow-lg text-center">Sign In / Register</Link>
+                  <Link
+                    href={"/login" as any}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="block w-full py-2.5 rounded-full bg-brand-teal text-white text-center text-xs font-body font-semibold uppercase tracking-[0.08em] hover:bg-brand-teal-dark transition-colors"
+                  >
+                    Sign In / Register
+                  </Link>
                 )}
-                <p className="mt-8 text-center text-[9px] text-gray-400 uppercase tracking-[0.2em] px-4 font-body">Crafting Timeless Elegance Since 2012</p>
+              </div>
+
+              {/* Middle Category List (Matches Sasthik Montserrat Navbar Font) */}
+              <div className="flex-grow overflow-y-auto px-5 py-2 divide-y divide-silver-border/60">
+                {[
+                  { name: 'New Arrivals', href: '/jewellery?sort=newest' },
+                  { name: 'Bridal Collection', href: '/jewellery/bridal' },
+                  { name: 'Necklaces & Sets', href: '/jewellery/necklaces' },
+                  { name: 'Earrings', href: '/jewellery/earrings' },
+                  { name: 'Bangles & Bracelets', href: '/jewellery/bangles' },
+                  { name: 'Rings', href: '/jewellery/rings' },
+                  { name: 'Maang Tikka & Hair', href: '/jewellery/hair' },
+                  { name: 'Shop All', href: '/jewellery' },
+                  { name: 'Sale', href: '/jewellery?sort=price-low', isSale: true },
+                ].map((item) => (
+                  <Link
+                    key={item.name}
+                    href={item.href as any}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center justify-between py-3.5 group"
+                  >
+                    <span
+                      className={`font-body text-xs uppercase tracking-[0.1em] font-semibold transition-colors ${
+                        item.isSale
+                          ? 'text-brand-rose-deep'
+                          : 'text-brand-dark group-hover:text-brand-teal'
+                      }`}
+                    >
+                      {item.name}
+                    </span>
+                    <ChevronRight
+                      size={14}
+                      className="text-brand-silver-deep group-hover:text-brand-teal transition-colors"
+                    />
+                  </Link>
+                ))}
+              </div>
+
+              {/* Minimalist Bottom Utility Row */}
+              <div className="px-5 py-4 border-t border-silver-border bg-warm-alabaster flex items-center justify-between text-xs font-medium shrink-0">
+                <Link
+                  href={"/settings" as any}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="text-brand-silver-deep hover:text-brand-dark underline underline-offset-4"
+                >
+                  Settings
+                </Link>
+                <Link
+                  href={"/track-order" as any}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="text-brand-silver-deep hover:text-brand-dark underline underline-offset-4"
+                >
+                  Track Order
+                </Link>
+                {mounted && isLoggedIn ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleLogout();
+                      setIsMobileMenuOpen(false);
+                    }}
+                    className="text-red-700 hover:text-red-800 underline underline-offset-4"
+                  >
+                    Sign Out
+                  </button>
+                ) : (
+                  <Link
+                    href={"/login" as any}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="text-brand-emerald font-semibold underline underline-offset-4"
+                  >
+                    Sign In
+                  </Link>
+                )}
               </div>
             </motion.div>
           </>

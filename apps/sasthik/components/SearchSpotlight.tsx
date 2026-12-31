@@ -1,8 +1,9 @@
-﻿'use client';
+'use client';
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, X, ArrowRight, Sparkles } from 'lucide-react';
 import { getProducts } from '@/lib/api';
@@ -15,12 +16,21 @@ const quickFilters = [
 ];
 
 export default function SearchSpotlight() {
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<any[]>([]);
   const [trending, setTrending] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = query.trim();
+    if (!trimmed) return;
+    setIsOpen(false);
+    router.push(`/search?q=${encodeURIComponent(trimmed)}` as any);
+  };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -56,14 +66,16 @@ export default function SearchSpotlight() {
   }, [isOpen, trending.length]);
 
   useEffect(() => {
-    if (!query.trim()) {
+    const trimmed = query.trim();
+    if (trimmed.length < 3) {
       setResults([]);
+      setLoading(false);
       return;
     }
     const timer = setTimeout(async () => {
       setLoading(true);
       try {
-        const res = await getProducts({ search: query.trim(), limit: 6 });
+        const res = await getProducts({ search: trimmed, limit: 6 });
         if (res.success && res.data) {
           const list = Array.isArray(res.data) ? res.data : (res.data as any).data || [];
           setResults(list);
@@ -71,11 +83,12 @@ export default function SearchSpotlight() {
       } finally {
         setLoading(false);
       }
-    }, 250);
+    }, 220);
     return () => clearTimeout(timer);
   }, [query]);
 
-  const displayList = query.trim() ? results : trending;
+  const showSuggestions = query.trim().length >= 3;
+  const displayList = showSuggestions ? results : trending;
 
   return (
     <AnimatePresence>
@@ -100,19 +113,24 @@ export default function SearchSpotlight() {
             className="relative z-10 w-full max-w-2xl bg-warm-alabaster border border-silver-border rounded-3xl overflow-hidden shadow-2xl"
           >
             {/* Search Input Header */}
-            <div className="flex items-center gap-3 px-6 py-4 border-b border-silver-border bg-brand-cream">
+            <form onSubmit={handleSubmit} className="flex items-center gap-3 px-6 py-4 border-b border-silver-border bg-brand-cream">
               <Search size={19} className="text-brand-teal shrink-0" />
               <input
                 ref={inputRef}
                 type="text"
-                placeholder="Search kundan chokers, jhumkas, bridal sets..."
+                placeholder="Type at least 3 letters (e.g. 'Bangles', 'Kundan')..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 className="w-full bg-transparent text-sm sm:text-base text-brand-dark placeholder:text-gray-500 focus:outline-none font-body"
               />
-              <span className="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-wider text-gray-500 border border-silver-border px-2 py-0.5 rounded">
-                ESC
-              </span>
+              {query.trim() && (
+                <button
+                  type="submit"
+                  className="px-3.5 py-1.5 rounded-full bg-brand-emerald text-white text-[11px] font-semibold uppercase tracking-[0.08em] hover:bg-brand-emerald-dark transition-colors shrink-0"
+                >
+                  Search
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
@@ -121,7 +139,7 @@ export default function SearchSpotlight() {
               >
                 <X size={18} />
               </button>
-            </div>
+            </form>
 
             {/* One-Tap Quick Filters */}
             <div className="px-6 py-3 border-b border-silver-border flex flex-wrap items-center gap-2 bg-warm-alabaster">

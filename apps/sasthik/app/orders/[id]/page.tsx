@@ -87,6 +87,18 @@ export default function OrderDetailsPage() {
 
   useEffect(() => {
     fetchOrderDetails();
+    if (token) {
+      fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api'}/reviews/my`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+        .then((r) => r.json())
+        .then((d) => {
+          if (d.success && Array.isArray(d.data?.productIds)) {
+            setReviewedIds(d.data.productIds);
+          }
+        })
+        .catch(() => {});
+    }
   }, [token, id]);
 
   const handleReturnSubmit = async (e: React.FormEvent) => {
@@ -122,13 +134,20 @@ export default function OrderDetailsPage() {
       const res = await submitReview({
         productId: reviewItem.productId,
         rating: reviewRating,
-        title: reviewTitle.trim() || `${reviewRating}★ Review`,
+        title: reviewTitle.trim(),
         comment: reviewComment.trim(),
         productType: 'jewellery',
       });
       if (res.success) {
         toast.success('Thank you! Your review has been published.');
         setReviewedIds((prev) => [...prev, reviewItem.productId]);
+        try {
+          if (order) {
+            localStorage.setItem(`niralisai_review_prompt_dismissed_${order._id || order.id}`, '1');
+          }
+        } catch {
+          // ignore
+        }
         setReviewItem(null);
         setReviewTitle('');
         setReviewComment('');

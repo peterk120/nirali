@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useAuthStore } from '@/lib/stores/authStore';
-import { Package, Calendar, ArrowRight, ArrowLeft, Loader2, ExternalLink } from 'lucide-react';
+import { Package, Calendar, ArrowRight, ArrowLeft, Loader2, ExternalLink, Star } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 
@@ -49,8 +49,8 @@ export default function OrdersPage() {
   }
 
   return (
-    <div className="min-h-screen bg-warm-alabaster pb-20">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-8 md:pt-12">
+    <div className="bg-warm-alabaster py-8 md:py-12">
+      <div className="container mx-auto max-w-6xl px-4 sm:px-6">
         <Link
           href="/"
           className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.08em] font-semibold text-brand-silver-deep hover:text-brand-emerald transition-colors mb-8"
@@ -187,12 +187,21 @@ export default function OrdersPage() {
                       View Details
                       <ArrowRight size={14} className="group-hover/link:translate-x-1 transition-transform" />
                     </Link>
-                    <Link
-                      href="/track-order"
-                      className="bg-brand-cream border border-silver-border text-brand-dark px-4 py-2 rounded-full text-[11px] font-semibold uppercase tracking-[0.08em] hover:border-brand-emerald transition-colors"
-                    >
-                      Track Order
-                    </Link>
+                    {order.status === 'delivered' ? (
+                      <Link
+                        href={`/orders/${order._id}` as any}
+                        className="inline-flex items-center gap-1.5 bg-brand-emerald text-white px-4 py-2 rounded-full text-[11px] font-semibold uppercase tracking-[0.08em] hover:bg-brand-emerald-dark transition-colors"
+                      >
+                        <Star size={12} className="fill-amber-300 text-amber-300" /> Rate Product
+                      </Link>
+                    ) : !['cancelled', 'returned', 'refund_initiated', 'refunded'].includes(order.status) ? (
+                      <Link
+                        href="/track-order"
+                        className="bg-brand-cream border border-silver-border text-brand-dark px-4 py-2 rounded-full text-[11px] font-semibold uppercase tracking-[0.08em] hover:border-brand-emerald transition-colors"
+                      >
+                        Track Order
+                      </Link>
+                    ) : null}
                   </div>
                 </div>
               </div>

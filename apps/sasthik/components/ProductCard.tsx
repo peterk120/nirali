@@ -17,7 +17,9 @@ interface ProductCardProps {
   price: number;
   originalPrice?: number;
   rating?: number;
+  averageRating?: number;
   reviewCount?: number;
+  totalReviews?: number;
   isNew?: boolean;
   material?: string;
   category?: string;
@@ -34,8 +36,10 @@ interface ProductCardProps {
 }
 
 export default function ProductCard({
-  id, _id, name, price, originalPrice, rating = 4.5, reviewCount = 0, isNew, material, category, description, stock, style, image, images, slug, attributes
+  id, _id, name, price, originalPrice, rating = 4.5, averageRating, reviewCount = 0, totalReviews, isNew, material, category, description, stock, style, image, images, slug, attributes
 }: ProductCardProps) {
+  const effectiveRating = averageRating ?? rating;
+  const effectiveReviewCount = totalReviews ?? reviewCount;
   const router = useRouter();
   const [isHovered, setIsHovered] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -287,11 +291,11 @@ export default function ProductCard({
               <Star
                 key={i}
                 size={12}
-                className={i < Math.floor(rating || 4.5) ? 'fill-amber-400 text-amber-400' : 'text-gray-200 fill-gray-200'}
+                className={i < Math.round(effectiveRating || 4.5) ? 'fill-amber-400 text-amber-400' : 'text-gray-200 fill-gray-200'}
               />
             ))}
           </div>
-          <span className="text-xs text-gray-600 font-body tabular-nums">({reviewCount})</span>
+          <span className="text-xs text-gray-600 font-body tabular-nums">({effectiveReviewCount})</span>
         </div>
 
         <div className="flex items-baseline justify-between mt-auto pt-1.5 sm:pt-2 tabular-nums">

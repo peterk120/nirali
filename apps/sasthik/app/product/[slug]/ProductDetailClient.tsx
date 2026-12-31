@@ -5,14 +5,14 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {
   Heart, ShoppingBag, Star, Share2,
-  ChevronRight, ChevronLeft, MapPin, ShieldCheck,
+  ChevronRight, ChevronLeft, MapPin, ShieldCheck, CheckCircle2,
   RotateCcw, Truck, ArrowRight, ZoomIn, Sparkles, Ruler, MessageCircle, RotateCw, X
 } from 'lucide-react';
 import { useWishlistStore } from '@/lib/stores/wishlistStore';
 import { useCartStore } from '@/lib/stores/cartStore';
 import ProductCard from '@/components/ProductCard';
 import ProductDetailSkeleton from '@/components/ProductDetailSkeleton';
-import { getProductBySlug } from '@/lib/api';
+import { getProductBySlug, getReviews } from '@/lib/api';
 import { toast } from 'react-hot-toast';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { useRouter } from 'next/navigation';
@@ -78,6 +78,7 @@ export default function ProductDetailClient({
   const [zoomPos, setZoomPos] = useState({ x: 50, y: 50 });
   const [pincode, setPincode] = useState('');
   const [pincodeStatus, setPincodeStatus] = useState<string | null>(null);
+  const [reviews, setReviews] = useState<any[]>([]);
 
   const { items: wishlistItems, addItem: addToWishlist, removeItem: removeFromWishlist } = useWishlistStore();
   const { addItem: addToCart, openDrawer } = useCartStore();
@@ -104,6 +105,23 @@ export default function ProductDetailClient({
     };
     fetchProduct();
   }, [slug, initialProduct]);
+
+  useEffect(() => {
+    const productId = product?._id || product?.id;
+    if (!productId) return;
+    getReviews(String(productId), 'jewellery')
+      .then((res) => {
+        if (res.success && res.data) {
+          const list = Array.isArray((res.data as any).data)
+            ? (res.data as any).data
+            : Array.isArray(res.data)
+            ? res.data
+            : [];
+          setReviews(list);
+        }
+      })
+      .catch(() => {});
+  }, [product?._id, product?.id]);
 
   useEffect(() => {
     const el = actionsRef.current;
@@ -575,14 +593,33 @@ export default function ProductDetailClient({
               </h1>
 
               <div className="flex items-center gap-2 mb-5">
-                <div className="flex text-amber-400">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} size={14} className={i < Math.floor(product.rating || 4.5) ? 'fill-amber-400' : 'text-gray-200'} />
-                  ))}
-                </div>
-                <span className="text-xs text-gray-600 font-body tabular-nums">
-                  ({product.reviewCount || 42} Client Stories &amp; Collector Notes)
-                </span>
+                {(() => {
+                  const liveCount = reviews.length || product.totalReviews || product.reviewCount || 0;
+                  const liveAvg =
+                    reviews.length > 0
+                      ? Number(
+                          (
+                            reviews.reduce((sum, r) => sum + Number(r.rating || 0), 0) / reviews.length
+                          ).toFixed(1)
+                        )
+                      : Number(product.averageRating ?? product.rating ?? 4.8);
+                  return (
+                    <>
+                      <div className="flex text-amber-400">
+                        {[...Array(5)].map((_, i) => (
+                          <Star
+                            key={i}
+                            size={14}
+                            className={i < Math.round(liveAvg) ? 'fill-amber-400 text-amber-400' : 'text-gray-200'}
+                          />
+                        ))}
+                      </div>
+                      <span className="text-xs text-gray-600 font-body tabular-nums">
+                        {liveAvg} ({liveCount} Client Stories &amp; Collector Notes)
+                      </span>
+                    </>
+                  );
+                })()}
               </div>
 
               <div className="flex items-baseline gap-3 mb-3 tabular-nums">
@@ -773,6 +810,119 @@ export default function ProductDetailClient({
             </div>
           </div>
         </div>
+
+        {/* Client Stories & Collector Notes */}
+        <section className="mt-16 md:mt-20 pt-10 border-t border-silver-border">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <span className="text-xs uppercase tracking-[0.08em] text-brand-rose-deep font-semibold block mb-1.5">
+                Verified Collectors
+              </span>
+              <h2 className="font-heading text-3xl md:text-4xl font-semibold text-brand-dark">
+                Client Stories &amp; Notes
+              </h2>
+            </div>
+            <div className="flex items-center gap-2 text-xs font-semibold text-brand-dark tabular-nums">
+              <div className="flex text-amber-400">
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} size={14} className="fill-amber-400" />
+                ))}
+              </div>
+              <span>
+                {reviews.length > 0
+                  ? (
+                      reviews.reduce((sum, r) => sum + Number(r.rating || 0), 0) / reviews.length
+                    ).toFixed(1)
+                  : product.averageRating || product.rating || 4.8}{' '}
+                / 5 ({reviews.length || product.totalReviews || product.reviewCount || 0} notes)
+              </span>
+            </div>
+          </div>
+
+          {reviews.length === 0 ? (
+            <div className="bg-brand-cream border border-silver-border rounded-2xl p-6 text-center text-sm text-brand-silver-deep">
+              Be the first collector to share a 5-star note on this piece after delivery from your{' '}
+              <Link href="/orders" className="text-brand-emerald font-semibold hover:underline">
+                My Orders
+              </Link>{' '}
+              page.
+            </div>
+          ) : (
+            <div
+              className={`grid gap-5 ${
+                reviews.length === 1
+                  ? 'grid-cols-1 max-w-lg'
+                  : reviews.length === 2
+                  ? 'grid-cols-1 md:grid-cols-2'
+                  : 'grid-cols-1 md:grid-cols-3'
+              }`}
+            >
+              {reviews.map((rev, idx) => {
+                const displayName = (rev.userName || 'Verified Collector').trim();
+                const initial = displayName.charAt(0).toUpperCase();
+                const cleanTitle =
+                  rev.title && !/^\d\s*★?\s*Review$/i.test(rev.title.trim()) ? rev.title.trim() : '';
+
+                return (
+                  <div
+                    key={rev._id || idx}
+                    className="bg-brand-cream border border-silver-border rounded-2xl p-6 flex flex-col justify-between gap-4"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <div className="flex text-amber-400 gap-0.5">
+                          {[...Array(5)].map((_, i) => (
+                            <Star
+                              key={i}
+                              size={14}
+                              className={
+                                i < Math.round(rev.rating || 5)
+                                  ? 'fill-amber-400 text-amber-400'
+                                  : 'text-gray-300'
+                              }
+                            />
+                          ))}
+                        </div>
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-light text-brand-emerald text-[10px] font-semibold uppercase tracking-[0.06em]">
+                          <CheckCircle2 size={11} /> Verified Buyer
+                        </span>
+                      </div>
+
+                      {cleanTitle && (
+                        <p className="font-heading text-xl font-semibold text-brand-dark mb-1.5">
+                          {cleanTitle}
+                        </p>
+                      )}
+                      <p className="font-body text-sm text-gray-700 leading-relaxed">
+                        &ldquo;{rev.comment}&rdquo;
+                      </p>
+                    </div>
+
+                    <div className="pt-3.5 border-t border-silver-border flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="w-7 h-7 rounded-full bg-brand-emerald text-white text-xs font-semibold flex items-center justify-center shrink-0">
+                          {initial}
+                        </span>
+                        <span className="text-xs font-semibold text-brand-dark capitalize truncate">
+                          {displayName}
+                        </span>
+                      </div>
+                      {rev.createdAt && (
+                        <span className="text-[11px] text-brand-silver-deep tabular-nums shrink-0">
+                          {new Date(rev.createdAt).toLocaleDateString('en-IN', {
+                            day: 'numeric',
+                            month: 'short',
+                            year: 'numeric',
+                          })}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
 
         {/* Complete the Look ("Styled With") */}
         <section className="mt-20 md:mt-24 pt-12 border-t border-silver-border">

@@ -69,25 +69,35 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-warm-alabaster pb-20">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-8 md:pt-12">
+    <div className="bg-warm-alabaster py-8 md:py-12">
+      <div className="container mx-auto max-w-6xl px-4 sm:px-6">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.08em] font-semibold text-brand-silver-deep hover:text-brand-emerald transition-colors mb-8"
+          className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.08em] font-semibold text-brand-silver-deep hover:text-brand-emerald transition-colors mb-6"
         >
           <ArrowLeft size={15} /> Back to Collection
         </Link>
 
         <div className="bg-brand-cream rounded-2xl overflow-hidden border border-silver-border">
-          <div className="bg-brand-emerald p-7 sm:p-10 text-white border-b border-silver-border">
-            <span className="text-[11px] uppercase tracking-[0.14em] text-emerald-medium font-semibold block mb-1.5">
-              Personal Information
-            </span>
-            <h1 className="font-heading text-3xl sm:text-4xl font-semibold">My Profile</h1>
+          <div className="bg-brand-emerald p-6 sm:p-8 text-white border-b border-silver-border flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <span className="text-[11px] uppercase tracking-[0.14em] text-emerald-medium font-semibold block mb-1">
+                Personal Information
+              </span>
+              <h1 className="font-heading text-3xl sm:text-4xl font-semibold">My Profile</h1>
+            </div>
+            <div className="flex flex-wrap gap-2 text-[11px] font-semibold uppercase tracking-[0.08em]">
+              <Link href="/orders" className="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors">
+                My Orders
+              </Link>
+              <Link href="/addresses" className="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors">
+                Addresses
+              </Link>
+            </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="p-6 sm:p-10 bg-warm-alabaster">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <form onSubmit={handleSubmit} className="p-6 sm:p-8 bg-warm-alabaster">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               <div className="space-y-1.5">
                 <label className="text-[11px] uppercase tracking-[0.08em] text-brand-silver-deep font-semibold block">
                   Full Name
@@ -137,11 +147,7 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            <div className="mt-8 pt-6 border-t border-silver-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-2 text-xs text-brand-silver-deep">
-                <ShieldCheck size={15} className="text-brand-emerald shrink-0" />
-                <span>256-bit encrypted member profile</span>
-              </div>
+            <div className="mt-7 pt-5 border-t border-silver-border flex justify-end">
               <button
                 type="submit"
                 disabled={loading}

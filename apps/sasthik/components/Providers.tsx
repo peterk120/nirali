@@ -10,6 +10,7 @@ import SearchSpotlight from './SearchSpotlight';
 import SilkScroll from './SilkScroll';
 import FestiveOverlay from './FestiveOverlay';
 import RouteProgressBar from './RouteProgressBar';
+import DeliveredReviewPrompt from './DeliveredReviewPrompt';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -60,6 +61,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       <CartDrawer />
       <VipDrawer />
       <SearchSpotlight />
+      <DeliveredReviewPrompt />
     </QueryClientProvider>
   );
 }

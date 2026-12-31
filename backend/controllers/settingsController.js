@@ -81,11 +81,12 @@ exports.updateAdminSettings = async (req, res) => {
     await settings.save();
 
     if (req.user?.id) {
-      await logActivity(req.dbModels, {
-        userId: req.user.id,
-        action: 'UPDATE_STORE_SETTINGS',
-        details: `Updated courier partners (${settings.courierPartners.length}) and payment gateways (${settings.paymentGateways.length})`,
-      }).catch(() => {});
+      await logActivity(
+        req.dbModels,
+        req.user.id,
+        'UPDATE_STORE_SETTINGS',
+        `Updated courier partners (${settings.courierPartners.length}) and payment gateways (${settings.paymentGateways.length})`
+      ).catch(() => {});
     }
 
     res.status(200).json({

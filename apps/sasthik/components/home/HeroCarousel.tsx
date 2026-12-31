@@ -103,114 +103,138 @@ export default function HeroCarousel() {
       />
 
       <div className="container mx-auto px-6 py-8 md:py-10 lg:py-12 relative z-10">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentHero}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.75, ease: SILK_EASE }}
-            className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"
-          >
-            {/* Left Editorial Column */}
-            <div className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-warm-alabaster border border-silver-border text-brand-teal-dark text-xs font-semibold tracking-[0.08em] uppercase mb-4">
-                <Sparkles size={13} className="text-brand-rose-deep" />
-                {slide.badge}
-              </span>
-
-              <h1 className="font-heading text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-semibold text-brand-dark leading-[1.12] tracking-tight mb-4">
-                {slide.headlineStart}{' '}
-                <span className="italic font-semibold text-brand-rose-deep">
-                  {slide.headlineAccent}
-                </span>{' '}
-                <br className="hidden sm:block" />
-                {slide.headlineEnd}
-              </h1>
-
-              <p className="font-body text-sm sm:text-base text-gray-700 max-w-xl leading-relaxed mb-6">
-                {slide.subtitle}
-              </p>
-
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 mb-6">
-                <Link
-                  href={slide.primaryHref as any}
-                  className="bg-brand-teal text-white px-7 py-3.5 rounded-full font-body text-xs sm:text-sm tracking-[0.08em] uppercase font-semibold hover:bg-brand-teal-dark transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] flex items-center gap-2.5"
-                >
-                  {slide.primaryCta} <ArrowRight size={16} />
-                </Link>
-                <Link
-                  href={slide.secondaryHref as any}
-                  className="bg-transparent text-brand-dark border border-brand-dark px-6 py-3.5 rounded-full font-body text-xs sm:text-sm tracking-[0.08em] uppercase font-semibold hover:bg-brand-dark hover:text-white transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                >
-                  {slide.secondaryCta}
-                </Link>
-              </div>
-
-              {/* Micro Trust Bar */}
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 pt-4 border-t border-silver-border text-xs font-body text-gray-700">
-                <span className="flex items-center gap-1.5 font-medium">
-                  <Star size={14} className="fill-amber-400 text-amber-400" />
-                  4.9/5 Customer Rating
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          {/* Left Editorial Column */}
+          <div className="lg:col-span-6 relative">
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.div
+                key={currentHero}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.45, ease: SILK_EASE }}
+                className="flex flex-col items-center lg:items-start text-center lg:text-left"
+              >
+                <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-warm-alabaster border border-silver-border text-brand-teal-dark text-xs font-semibold tracking-[0.08em] uppercase mb-4">
+                  <Sparkles size={13} className="text-brand-rose-deep" />
+                  {slide.badge}
                 </span>
-                <span className="flex items-center gap-1.5 font-medium">
-                  <ShieldCheck size={15} className="text-brand-teal" />
-                  Tarnish-Resistant &amp; Nickel-Free
-                </span>
-              </div>
-            </div>
 
-            {/* Right Creative Arched Showcase with Scale-Down Settle */}
-            <div className="lg:col-span-6 relative flex justify-center lg:justify-end">
-              <div className="relative w-full max-w-[290px] sm:max-w-[340px] lg:max-w-[390px]">
-                <div className="relative aspect-[4/4.2] w-full rounded-t-[12rem] rounded-b-3xl overflow-hidden border border-silver-border bg-warm-alabaster">
-                  <motion.div
-                    initial={{ scale: 1.06, opacity: 0.85 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ duration: 0.9, ease: SILK_EASE }}
-                    className="w-full h-full relative"
+                <h1 className="font-heading text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-semibold text-brand-dark leading-[1.12] tracking-tight mb-4">
+                  {slide.headlineStart}{' '}
+                  <span className="italic font-semibold text-brand-rose-deep">
+                    {slide.headlineAccent}
+                  </span>{' '}
+                  <br className="hidden sm:block" />
+                  {slide.headlineEnd}
+                </h1>
+
+                <p className="font-body text-sm sm:text-base text-gray-700 max-w-xl leading-relaxed mb-6">
+                  {slide.subtitle}
+                </p>
+
+                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 mb-6">
+                  <Link
+                    href={slide.primaryHref as any}
+                    className="bg-brand-teal text-white px-7 py-3.5 rounded-full font-body text-xs sm:text-sm tracking-[0.08em] uppercase font-semibold hover:bg-brand-teal-dark transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] flex items-center gap-2.5"
                   >
-                    <Image
-                      src={slide.mainImage}
-                      alt={slide.collectionLabel}
-                      fill
-                      priority
-                      sizes="(max-width: 1024px) 100vw, 45vw"
-                      className="object-cover object-center"
-                    />
-                  </motion.div>
-                  <div className="absolute inset-0 bg-gradient-to-t from-brand-dark/55 via-transparent to-transparent" />
+                    {slide.primaryCta} <ArrowRight size={16} />
+                  </Link>
+                  <Link
+                    href={slide.secondaryHref as any}
+                    className="bg-transparent text-brand-dark border border-brand-dark px-6 py-3.5 rounded-full font-body text-xs sm:text-sm tracking-[0.08em] uppercase font-semibold hover:bg-brand-dark hover:text-white transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  >
+                    {slide.secondaryCta}
+                  </Link>
+                </div>
 
-                  {/* Bottom Caption Inside Arch */}
-                  <div className="absolute bottom-5 left-6 right-6 flex items-end justify-between text-white">
-                    <div>
-                      <span className="text-[11px] uppercase tracking-[0.08em] text-silver-light font-semibold block">
-                        Featured Look
-                      </span>
-                      <span className="font-heading text-xl sm:text-2xl font-semibold">
-                        {slide.collectionLabel}
-                      </span>
+                {/* Micro Trust Bar */}
+                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 pt-4 border-t border-silver-border text-xs font-body text-gray-700">
+                  <span className="flex items-center gap-1.5 font-medium">
+                    <Star size={14} className="fill-amber-400 text-amber-400" />
+                    4.9/5 Customer Rating
+                  </span>
+                  <span className="flex items-center gap-1.5 font-medium">
+                    <ShieldCheck size={15} className="text-brand-teal" />
+                    Tarnish-Resistant &amp; Nickel-Free
+                  </span>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* Right Creative Arched Showcase with Preloaded Crossfade */}
+          <div className="lg:col-span-6 relative flex justify-center lg:justify-end">
+            <div className="relative w-full max-w-[290px] sm:max-w-[340px] lg:max-w-[390px]">
+              <div className="relative aspect-[4/4.2] w-full rounded-t-[12rem] rounded-b-3xl overflow-hidden border border-silver-border bg-warm-alabaster">
+                {heroSlides.map((s, idx) => {
+                  const isActive = idx === currentHero;
+                  return (
+                    <div
+                      key={s.collectionLabel}
+                      aria-hidden={!isActive}
+                      className={`absolute inset-0 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        isActive
+                          ? 'opacity-100 scale-100 z-10'
+                          : 'opacity-0 scale-[1.04] z-0 pointer-events-none'
+                      }`}
+                    >
+                      <Image
+                        src={s.mainImage}
+                        alt={s.collectionLabel}
+                        fill
+                        priority={idx === 0}
+                        sizes="(max-width: 1024px) 100vw, 45vw"
+                        className="object-cover object-center"
+                      />
                     </div>
-                    <span className="bg-warm-alabaster text-brand-dark text-xs font-semibold px-3.5 py-1.5 rounded-full border border-silver-border tabular-nums">
-                      {slide.priceTag}
+                  );
+                })}
+                <div className="absolute inset-0 z-20 bg-gradient-to-t from-brand-dark/55 via-transparent to-transparent pointer-events-none" />
+
+                {/* Bottom Caption Inside Arch */}
+                <div className="absolute bottom-5 left-6 right-6 z-30 flex items-end justify-between text-white">
+                  <div>
+                    <span className="text-[11px] uppercase tracking-[0.08em] text-silver-light font-semibold block">
+                      Featured Look
+                    </span>
+                    <span className="font-heading text-xl sm:text-2xl font-semibold">
+                      {slide.collectionLabel}
                     </span>
                   </div>
-                </div>
-
-                {/* Floating Secondary Medallion */}
-                <div className="hidden sm:block absolute -bottom-5 -left-8 w-36 h-36 md:w-44 md:h-44 rounded-2xl overflow-hidden border border-silver-border bg-warm-alabaster">
-                  <Image
-                    src={slide.accentImage}
-                    alt="Detail preview"
-                    fill
-                    sizes="180px"
-                    className="object-cover"
-                  />
+                  <span className="bg-warm-alabaster text-brand-dark text-xs font-semibold px-3.5 py-1.5 rounded-full border border-silver-border tabular-nums">
+                    {slide.priceTag}
+                  </span>
                 </div>
               </div>
+
+              {/* Floating Secondary Medallion */}
+              <div className="hidden sm:block absolute -bottom-5 -left-8 z-30 w-36 h-36 md:w-44 md:h-44 rounded-2xl overflow-hidden border border-silver-border bg-warm-alabaster">
+                {heroSlides.map((s, idx) => {
+                  const isActive = idx === currentHero;
+                  return (
+                    <div
+                      key={`${s.collectionLabel}-accent`}
+                      aria-hidden={!isActive}
+                      className={`absolute inset-0 transition-opacity duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        isActive ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+                      }`}
+                    >
+                      <Image
+                        src={s.accentImage}
+                        alt="Detail preview"
+                        fill
+                        priority={idx === 0}
+                        sizes="180px"
+                        className="object-cover"
+                      />
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-          </motion.div>
-        </AnimatePresence>
+          </div>
+        </div>
 
         {/* Editorial Progress Line & Thin SVG Arrows */}
         <div className="flex items-center justify-between lg:justify-start gap-6 mt-6 md:mt-8">

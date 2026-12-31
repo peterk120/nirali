@@ -10,6 +10,8 @@ import HeroCarousel from '@/components/home/HeroCarousel';
 import CuratedCategories from '@/components/home/CuratedCategories';
 import LookbookHotspots from '@/components/home/LookbookHotspots';
 import InMotionStories from '@/components/home/InMotionStories';
+import ClientReviewsStrip from '@/components/home/ClientReviewsStrip';
+import FestiveCrackersBackdrop from '@/components/home/FestiveCrackersBackdrop';
 import SubscriptionForm from '@/components/home/SubscriptionForm';
 
 export const metadata: Metadata = {
@@ -171,8 +173,12 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 8. Newsletter Signup */}
+      {/* 8. Client Stories & Collector Notes */}
+      <ClientReviewsStrip />
+
+      {/* 9. Newsletter Signup */}
       <section className="bg-brand-teal py-10 md:py-14 relative overflow-hidden">
+        <FestiveCrackersBackdrop />
         <div className="container mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-10 relative z-10">
           <div className="text-white text-center md:text-left flex flex-col gap-2">
             <h2 className="font-heading text-3xl md:text-4xl font-semibold">

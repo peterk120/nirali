@@ -396,7 +396,9 @@ export default function FestiveOverlay() {
   const [theme, setTheme] = useState<FestiveThemeId>('none');
   const [intensity, setIntensity] = useState<'subtle' | 'festive'>('subtle');
   const [greet, setGreet] = useState(false);
-  const hidden = ['/admin', '/cart', '/checkout'].some((p) => pathname?.startsWith(p));
+  const [activeBurst, setActiveBurst] = useState(false);
+  const isHome = pathname === '/';
+  const hidden = !isHome;
 
   const fetchTheme = useCallback(() => {
     getPublicStoreSettings()
@@ -415,28 +417,30 @@ export default function FestiveOverlay() {
     return () => window.removeEventListener('festive-theme-updated', fetchTheme);
   }, [fetchTheme]);
 
-  // Greeting appears once per visit for each theme
+  // Run festive animation + greeting for 6 seconds on Home Page entry/refresh, then disappear
   useEffect(() => {
-    if (theme === 'none' || hidden) return;
-    const key = `festive-greeting-${theme}`;
-    try {
-      if (sessionStorage.getItem(key)) return;
-    } catch {}
+    if (theme === 'none' || hidden) {
+      setGreet(false);
+      setActiveBurst(false);
+      return;
+    }
     setGreet(true);
+    setActiveBurst(true);
     const timer = setTimeout(() => {
       setGreet(false);
-      try { sessionStorage.setItem(key, '1'); } catch {}
-    }, 4500);
+      setActiveBurst(false);
+    }, 6000);
     return () => {
       clearTimeout(timer);
       setGreet(false);
+      setActiveBurst(false);
     };
   }, [theme, hidden]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
-    if (!canvas || !ctx || theme === 'none' || hidden || reduceMotion) return;
+    if (!canvas || !ctx || theme === 'none' || hidden || !activeBurst || reduceMotion) return;
     const cfg = THEMES[theme];
     if (!cfg) return;
 
@@ -571,7 +575,6 @@ export default function FestiveOverlay() {
 
       ctx.globalAlpha = 1;
       drawSignature(ctx, theme, w, t);
-      if (theme === 'new_year') drawNewYear(ctx, w, h, t);
       drawScene(ctx, theme, w, h, t, art[0]);
       if (theme === 'christmas') {
         const size = w < 640 ? 72 : 130;
@@ -603,7 +606,7 @@ export default function FestiveOverlay() {
       window.removeEventListener('resize', resize);
       ctx.clearRect(0, 0, w, h);
     };
-  }, [theme, intensity, hidden, reduceMotion]);
+  }, [theme, intensity, hidden, activeBurst, reduceMotion]);
 
   if (hidden || theme === 'none' || !THEMES[theme]) return null;
 
@@ -611,37 +614,38 @@ export default function FestiveOverlay() {
   const now = new Date();
   const year = now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear();
   const text = theme === 'new_year' ? `${greeting} ${year}` : greeting;
+  const badgeIcon = ART[theme]?.[0];
 
   return (
     <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-[45] overflow-hidden">
-      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
-      <div
-        className="relative h-[2px] w-full"
-        style={{ background: `linear-gradient(90deg, transparent, ${colors[0]}, ${colors[1]}, transparent)` }}
-      />
+      {activeBurst && <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />}
+      {/* Always-on Subtle Top Festive Shimmer */}
+      <div className="relative h-[2px] w-full" style={{ background: `linear-gradient(90deg, transparent, ${colors[0]}, ${colors[1]}, transparent)` }} />
       <AnimatePresence>
-        {greet && (
+        {activeBurst && greet && (
           <motion.div
             key={theme}
-            exit={{ opacity: 0, y: -16 }}
-            className="absolute inset-x-0 top-[18vh] flex justify-center px-4"
+            initial={reduceMotion ? false : { opacity: 0, y: -10, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -12, scale: 0.96 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute inset-x-0 top-28 sm:top-[16vh] flex justify-center px-4"
           >
-            <p
-              className={`${display.className} rounded-full bg-white/90 px-8 py-4 text-center text-2xl text-stone-900 shadow-lg md:text-4xl`}
+            <div
+              className={`${display.className} inline-flex items-center gap-3 rounded-full bg-warm-alabaster/95 backdrop-blur-sm px-5 py-2.5 text-center text-lg md:text-2xl text-brand-dark shadow-md`}
               style={{ border: `1px solid ${colors[1]}` }}
             >
-              {text.split(' ').map((word, i) => (
-                <motion.span
-                  key={i}
-                  className="mr-[0.3em] inline-block last:mr-0"
-                  initial={reduceMotion ? false : { opacity: 0, y: 18, filter: 'blur(8px)' }}
-                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                  transition={{ delay: 0.2 + i * 0.18, duration: 0.7, ease: 'easeOut' }}
-                >
-                  {word}
-                </motion.span>
-              ))}
-            </p>
+              {badgeIcon && (
+                <img
+                  src={badgeIcon}
+                  alt=""
+                  width={28}
+                  height={28}
+                  className="w-7 h-7 object-contain shrink-0"
+                />
+              )}
+              <span>{text}</span>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

@@ -117,8 +117,8 @@ export default function AddressesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-warm-alabaster pb-20 font-body">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-8 md:pt-12">
+    <div className="bg-warm-alabaster py-8 md:py-12 font-body">
+      <div className="container mx-auto max-w-6xl px-4 sm:px-6">
         <Link
           href="/"
           className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.08em] font-semibold text-brand-silver-deep hover:text-brand-emerald transition-colors mb-8"

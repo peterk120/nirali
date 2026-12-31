@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { Suspense, useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import ProductCard from '@/components/ProductCard';
 import { ProductGridSkeleton } from '@/components/ProductSkeleton';
@@ -8,20 +8,24 @@ import { Search, SlidersHorizontal, ArrowRight } from 'lucide-react';
 import { getProducts } from '@/lib/api';
 import Link from 'next/link';
 
-export default function SearchPage() {
+function SearchResultsContent() {
   const searchParams = useSearchParams();
-  const query = searchParams.get('q') || '';
+  const query = (searchParams.get('q') || '').trim();
   
   const [products, setProducts] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(query));
 
   useEffect(() => {
-    if (!query) return;
+    if (!query) {
+      setProducts([]);
+      setLoading(false);
+      return;
+    }
 
     const fetchResults = async () => {
       try {
         setLoading(true);
-        const response = await getProducts({ search: query });
+        const response = await getProducts({ search: query, limit: 48 });
         if (response.success && response.data) {
           const results = Array.isArray(response.data) ? response.data : (response.data as any).data || [];
           setProducts(results);
@@ -109,5 +113,19 @@ export default function SearchPage() {
         </div>
       </section>
     </div>
+  );
+}
+
+export default function SearchPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="bg-warm-alabaster min-h-screen py-16 container mx-auto px-6">
+          <ProductGridSkeleton count={8} columns="grid-cols-2 md:grid-cols-3 lg:grid-cols-4" />
+        </div>
+      }
+    >
+      <SearchResultsContent />
+    </Suspense>
   );
 }
