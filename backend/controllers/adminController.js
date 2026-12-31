@@ -267,46 +267,107 @@ const getDashboardStats = async (req, res) => {
     const Product = req.dbModels.Product;
     const Order = req.dbModels.Order;
     const Subscriber = req.dbModels.Subscriber;
-    
-    const brand = req.query.brand || req.dbName.includes('sashti') ? 'sashtik' : 'boutique';
-    
+
+    const now = new Date();
+    const startOfToday = new Date(now);
+    startOfToday.setHours(0, 0, 0, 0);
+
+    const sevenDaysAgo = new Date(startOfToday);
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
+
     const [
       totalProducts,
+      lowStockProducts,
       totalOrders,
-      totalRevenue,
-      totalSubscribers
+      pendingOrders,
+      returnRequests,
+      todayOrdersAgg,
+      revenueAgg,
+      sevenDayOrders,
+      totalSubscribers,
+      recentProducts,
+      recentOrders,
     ] = await Promise.all([
-      Product.countDocuments({}), 
-      Order.countDocuments({}), 
+      Product.countDocuments({}),
+      Product.find({ stock: { $lte: 5 } }).sort({ stock: 1 }).limit(5).select('name price stock status'),
+      Order.countDocuments({}),
+      Order.countDocuments({ status: { $in: ['pending', 'confirmed', 'processing', 'packed'] } }),
+      Order.countDocuments({ status: { $in: ['returned', 'refund_initiated'] } }),
       Order.aggregate([
-        { $group: { _id: null, total: { $sum: '$total' } } }
-      ]).then(result => result[0]?.total || 0),
-      Subscriber.countDocuments({ status: 'active' })
+        { $match: { createdAt: { $gte: startOfToday }, status: { $nin: ['cancelled', 'refunded'] } } },
+        { $group: { _id: null, revenue: { $sum: '$total' }, count: { $sum: 1 } } },
+      ]),
+      Order.aggregate([
+        { $match: { status: { $nin: ['cancelled', 'refunded'] } } },
+        { $group: { _id: null, total: { $sum: '$total' }, count: { $sum: 1 } } },
+      ]),
+      Order.find({
+        createdAt: { $gte: sevenDaysAgo },
+        status: { $nin: ['cancelled', 'refunded'] },
+      }).select('total paymentMethod createdAt'),
+      Subscriber.countDocuments({ status: 'active' }),
+      Product.find({}).sort({ createdAt: -1 }).limit(5).select('name price stock status createdAt'),
+      Order.find({})
+        .sort({ createdAt: -1 })
+        .limit(6)
+        .select('orderNumber total status paymentStatus paymentMethod shippingAddress.firstName shippingAddress.lastName createdAt'),
     ]);
 
-    // Get recent activity
-    const recentProducts = await Product.find({})
-      .sort({ createdAt: -1 })
-      .limit(5)
-      .select('name price stock status createdAt');
+    const totalRevenue = revenueAgg[0]?.total || 0;
+    const validOrderCount = revenueAgg[0]?.count || 0;
+    const avgOrderValue = validOrderCount > 0 ? Math.round(totalRevenue / validOrderCount) : 0;
+    const todayRevenue = todayOrdersAgg[0]?.revenue || 0;
+    const todayOrders = todayOrdersAgg[0]?.count || 0;
 
-    const recentOrders = await Order.find({})
-      .sort({ createdAt: -1 })
-      .limit(5)
-      .select('orderNumber total status createdAt');
+    // Build 7-day daily revenue series
+    const dayMap = new Map();
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(sevenDaysAgo);
+      d.setDate(sevenDaysAgo.getDate() + i);
+      const key = d.toISOString().split('T')[0];
+      dayMap.set(key, {
+        date: d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }),
+        revenue: 0,
+        orders: 0,
+      });
+    }
+
+    const paymentBreakdown = { online: 0, cod: 0 };
+    for (const o of sevenDayOrders) {
+      const key = new Date(o.createdAt).toISOString().split('T')[0];
+      if (dayMap.has(key)) {
+        const entry = dayMap.get(key);
+        entry.revenue += Number(o.total || 0);
+        entry.orders += 1;
+      }
+      if (o.paymentMethod === 'cod') {
+        paymentBreakdown.cod += 1;
+      } else {
+        paymentBreakdown.online += 1;
+      }
+    }
 
     res.status(200).json({
       success: true,
       data: {
         stats: {
           products: totalProducts,
+          lowStockCount: lowStockProducts.length,
           orders: totalOrders,
+          pendingOrders,
+          returnRequests,
           revenue: totalRevenue,
-          subscribers: totalSubscribers
+          todayRevenue,
+          todayOrders,
+          avgOrderValue,
+          subscribers: totalSubscribers,
         },
+        revenueSeries: Array.from(dayMap.values()),
+        paymentBreakdown,
+        lowStockProducts,
         recentProducts,
-        recentOrders
-      }
+        recentOrders,
+      },
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -438,6 +499,88 @@ const getStaffPerformance = async (req, res) => {
   }
 };
 
+// @desc    Get real-time SaaS admin alerts (orders, returns, failed payments, low stock)
+const getAdminAlerts = async (req, res) => {
+  try {
+    const Order = req.dbModels.Order;
+    const Product = req.dbModels.Product;
+
+    const [newOrders, returnOrders, failedPayments, lowStockProducts] = await Promise.all([
+      Order.find({ status: { $in: ['pending', 'confirmed'] } })
+        .sort({ createdAt: -1 })
+        .limit(10)
+        .select('orderNumber total status paymentMethod shippingAddress createdAt'),
+      Order.find({ status: { $in: ['returned', 'refund_initiated'] } })
+        .sort({ updatedAt: -1 })
+        .limit(10)
+        .select('orderNumber total status returnDetails updatedAt'),
+      Order.find({ paymentStatus: 'failed' })
+        .sort({ updatedAt: -1 })
+        .limit(10)
+        .select('orderNumber total paymentMethod updatedAt'),
+      Product.find({ stock: { $lte: 5 } })
+        .sort({ stock: 1 })
+        .limit(15)
+        .select('name stock price sku updatedAt'),
+    ]);
+
+    const alerts = [
+      ...newOrders.map((o) => ({
+        id: `order-${o._id}-${o.status}`,
+        type: 'order',
+        severity: o.status === 'pending' ? 'warning' : 'info',
+        title: `New Order #${o.orderNumber}`,
+        subtitle: `${o.shippingAddress?.firstName || 'Customer'} · ₹${Number(o.total || 0).toLocaleString('en-IN')} (${String(o.paymentMethod || '').toUpperCase()})`,
+        href: `/admin/orders/${o._id}`,
+        createdAt: o.createdAt,
+      })),
+      ...returnOrders.map((o) => ({
+        id: `return-${o._id}-${o.status}`,
+        type: 'return',
+        severity: 'urgent',
+        title: `Return Request #${o.orderNumber}`,
+        subtitle: `${o.returnDetails?.reason || 'Inspection & refund pending'} · ₹${Number(o.total || 0).toLocaleString('en-IN')}`,
+        href: `/admin/returns`,
+        createdAt: o.updatedAt,
+      })),
+      ...failedPayments.map((o) => ({
+        id: `payment-${o._id}`,
+        type: 'payment',
+        severity: 'urgent',
+        title: `Payment Failed #${o.orderNumber}`,
+        subtitle: `₹${Number(o.total || 0).toLocaleString('en-IN')} via ${String(o.paymentMethod || 'online').toUpperCase()}`,
+        href: `/admin/payments`,
+        createdAt: o.updatedAt,
+      })),
+      ...lowStockProducts.map((p) => ({
+        id: `stock-${p._id}-${p.stock}`,
+        type: 'stock',
+        severity: Number(p.stock) <= 0 ? 'urgent' : 'warning',
+        title: Number(p.stock) <= 0 ? `Out of Stock: ${p.name}` : `Low Stock (${p.stock} left): ${p.name}`,
+        subtitle: `₹${Number(p.price || 0).toLocaleString('en-IN')}${p.sku ? ` · SKU: ${p.sku}` : ''}`,
+        href: `/admin/products/edit/${p._id}`,
+        createdAt: p.updatedAt,
+      })),
+    ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+    res.status(200).json({
+      success: true,
+      data: {
+        alerts,
+        counts: {
+          orders: newOrders.length,
+          returns: returnOrders.length,
+          payments: failedPayments.length,
+          lowStock: lowStockProducts.length,
+          total: alerts.length,
+        },
+      },
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 module.exports = {
   getBulkUploadTemplate,
   handleBulkUpload,
@@ -448,5 +591,6 @@ module.exports = {
   updateStaff,
   deleteStaff,
   getActivityLogs,
-  getStaffPerformance
+  getStaffPerformance,
+  getAdminAlerts
 };

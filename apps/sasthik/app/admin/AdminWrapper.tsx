@@ -5,6 +5,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { Menu, X, Home, Calendar, Package, LifeBuoy, Archive, LogOut, ChevronRight, ShoppingBag, Users, ShieldCheck, Mail, BarChart3, Plus, Settings, Tag, RotateCcw, CreditCard } from 'lucide-react';
 import { useAuthStore } from '@/lib/stores/authStore';
+import AdminNotificationCenter, { AdminAlertCounts } from './AdminNotificationCenter';
 
 // ─── Premium Sashti Styles ──────────────────────────────────────────────────
 // ... (omitting styles for brevity, but I need to make sure I don't delete them)
@@ -256,6 +257,13 @@ export default function AdminWrapper({ children }: { children: React.ReactNode }
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [authLoading, setAuthLoading] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [alertCounts, setAlertCounts] = useState<AdminAlertCounts>({
+    orders: 0,
+    returns: 0,
+    payments: 0,
+    lowStock: 0,
+    total: 0,
+  });
 
   useEffect(() => {
     // Wait for the store to hydrate/initialize
@@ -368,6 +376,14 @@ export default function AdminWrapper({ children }: { children: React.ReactNode }
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = pathname === item.href;
+              const badgeCount =
+                item.href === '/admin/orders'
+                  ? alertCounts.orders
+                  : item.href === '/admin/returns'
+                  ? alertCounts.returns
+                  : item.href === '/admin/products'
+                  ? alertCounts.lowStock
+                  : 0;
               return (
                 <Link
                   key={item.href}
@@ -376,6 +392,11 @@ export default function AdminWrapper({ children }: { children: React.ReactNode }
                 >
                   <Icon className="aw-nav-icon" size={18} />
                   {item.name}
+                  {badgeCount > 0 && (
+                    <span className="ml-auto mr-1 px-1.5 py-0.5 rounded-full bg-brand-emerald/15 text-brand-emerald text-[10px] font-bold tabular-nums">
+                      {badgeCount}
+                    </span>
+                  )}
                   <ChevronRight className="aw-nav-chevron" size={14} />
                 </Link>
               );
@@ -401,6 +422,9 @@ export default function AdminWrapper({ children }: { children: React.ReactNode }
         )}
 
         <div className="aw-content">
+          <div className="sticky top-0 z-30 bg-warm-alabaster/95 backdrop-blur-sm border-b border-silver-border px-4 sm:px-8 py-3 flex items-center justify-end gap-3">
+            <AdminNotificationCenter onCountsChange={setAlertCounts} />
+          </div>
           {children}
         </div>
       </div>

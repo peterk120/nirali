@@ -10,7 +10,8 @@ const {
   deleteStaff,
   getDashboardStats,
   getActivityLogs,
-  getStaffPerformance
+  getStaffPerformance,
+  getAdminAlerts
 } = require('../controllers/adminController');
 const { protect, authorize } = require('../middlewares/authMiddleware');
 
@@ -32,6 +33,7 @@ router.patch('/staff/:id/status', protect, authorize('admin'), toggleStaffStatus
 router.put('/staff/:id', protect, authorize('admin'), updateStaff);
 router.delete('/staff/:id', protect, authorize('admin'), deleteStaff);
 router.get('/dashboard-stats', protect, authorize('admin', 'sales'), getDashboardStats);
+router.get('/alerts', protect, authorize('admin', 'sales'), getAdminAlerts);
 router.get('/activity-logs', protect, authorize('admin'), getActivityLogs);
 router.get('/staff-performance', protect, authorize('admin'), getStaffPerformance);
 
