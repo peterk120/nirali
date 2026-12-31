@@ -41,13 +41,55 @@ export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedOrders, setSelectedOrders] = useState<string[]>([]);
+  const [datePreset, setDatePreset] = useState<'all' | 'today' | '7d' | '30d' | 'custom'>('all');
   const [filters, setFilters] = useState({
     status: '',
     paymentStatus: '',
+    paymentMethod: '',
+    startDate: '',
+    endDate: '',
     search: '',
     page: 1,
-    limit: 10
+    limit: 20
   });
+
+  const applyDatePreset = (preset: 'all' | 'today' | '7d' | '30d') => {
+    setDatePreset(preset);
+    const today = new Date();
+    const toStr = today.toISOString().split('T')[0];
+
+    if (preset === 'all') {
+      setFilters((prev) => ({ ...prev, startDate: '', endDate: '', page: 1 }));
+      return;
+    }
+    if (preset === 'today') {
+      setFilters((prev) => ({ ...prev, startDate: toStr, endDate: toStr, page: 1 }));
+      return;
+    }
+    const days = preset === '7d' ? 6 : 29;
+    const fromDate = new Date(today);
+    fromDate.setDate(today.getDate() - days);
+    setFilters((prev) => ({
+      ...prev,
+      startDate: fromDate.toISOString().split('T')[0],
+      endDate: toStr,
+      page: 1,
+    }));
+  };
+
+  const resetAllFilters = () => {
+    setDatePreset('all');
+    setFilters({
+      status: '',
+      paymentStatus: '',
+      paymentMethod: '',
+      startDate: '',
+      endDate: '',
+      search: '',
+      page: 1,
+      limit: 20,
+    });
+  };
 
   const fetchOrders = async () => {
     setLoading(true);
@@ -111,7 +153,7 @@ export default function OrdersPage() {
 
   useEffect(() => {
     fetchOrders();
-  }, [filters.status, filters.paymentStatus, filters.page]);
+  }, [filters.status, filters.paymentStatus, filters.paymentMethod, filters.startDate, filters.endDate, filters.page]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -211,7 +253,70 @@ export default function OrdersPage() {
         </div>
 
         {/* Filters & Actions */}
-        <div className="bg-white border border-teal-light rounded-[32px] p-6 shadow-luxury mb-8">
+        <div className="bg-white border border-teal-light rounded-[32px] p-6 shadow-luxury mb-8 space-y-5">
+          {/* Quick Date Selection & Custom Date Range */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-silver-border">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-gray-500 flex items-center gap-1.5 mr-1">
+                <Calendar size={14} className="text-brand-emerald" /> Date:
+              </span>
+              {(
+                [
+                  { id: 'all', label: 'All Time' },
+                  { id: 'today', label: 'Today' },
+                  { id: '7d', label: 'Last 7 Days' },
+                  { id: '30d', label: 'Last 30 Days' },
+                ] as const
+              ).map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => applyDatePreset(preset.id)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                    datePreset === preset.id
+                      ? 'bg-brand-emerald text-white border-brand-emerald'
+                      : 'bg-brand-cream text-brand-dark border-silver-border hover:border-brand-emerald'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                type="date"
+                aria-label="Filter from date"
+                value={filters.startDate}
+                onChange={(e) => {
+                  setDatePreset('custom');
+                  setFilters((prev) => ({ ...prev, startDate: e.target.value, page: 1 }));
+                }}
+                className="px-3 py-1.5 rounded-xl border border-silver-border bg-brand-cream text-xs font-medium text-brand-dark"
+              />
+              <span className="text-xs text-gray-500">to</span>
+              <input
+                type="date"
+                aria-label="Filter to date"
+                value={filters.endDate}
+                onChange={(e) => {
+                  setDatePreset('custom');
+                  setFilters((prev) => ({ ...prev, endDate: e.target.value, page: 1 }));
+                }}
+                className="px-3 py-1.5 rounded-xl border border-silver-border bg-brand-cream text-xs font-medium text-brand-dark"
+              />
+              {(filters.status || filters.paymentStatus || filters.paymentMethod || filters.startDate || filters.endDate || filters.search) && (
+                <button
+                  type="button"
+                  onClick={resetAllFilters}
+                  className="px-3 py-1.5 rounded-xl text-xs font-semibold text-brand-rose-deep hover:underline"
+                >
+                  Reset
+                </button>
+              )}
+            </div>
+          </div>
+
           <div className="flex flex-col lg:flex-row gap-6 justify-between items-center">
             <form onSubmit={handleSearch} className="relative w-full lg:max-w-md">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-brand-teal/50" size={20} />
@@ -224,11 +329,12 @@ export default function OrdersPage() {
               />
             </form>
 
-            <div className="flex flex-wrap gap-4 items-center w-full lg:w-auto">
+            <div className="flex flex-wrap gap-3 items-center w-full lg:w-auto">
               <select 
-                className="px-4 py-2.5 bg-teal-light/5 border-none rounded-xl text-sm font-semibold text-gray-700 min-w-[140px]"
+                aria-label="Filter by order status"
+                className="px-4 py-2.5 bg-teal-light/5 border border-silver-border rounded-xl text-sm font-semibold text-gray-700 min-w-[140px]"
                 value={filters.status}
-                onChange={(e) => setFilters(prev => ({ ...prev, status: e.target.value }))}
+                onChange={(e) => setFilters(prev => ({ ...prev, status: e.target.value, page: 1 }))}
               >
                 <option value="">All Statuses</option>
                 <option value="pending">Pending</option>
@@ -242,17 +348,32 @@ export default function OrdersPage() {
               </select>
 
               <select 
-                className="px-4 py-2.5 bg-teal-light/5 border-none rounded-xl text-sm font-semibold text-gray-700 min-w-[140px]"
+                aria-label="Filter by payment status"
+                className="px-4 py-2.5 bg-teal-light/5 border border-silver-border rounded-xl text-sm font-semibold text-gray-700 min-w-[140px]"
                 value={filters.paymentStatus}
-                onChange={(e) => setFilters(prev => ({ ...prev, paymentStatus: e.target.value }))}
+                onChange={(e) => setFilters(prev => ({ ...prev, paymentStatus: e.target.value, page: 1 }))}
               >
                 <option value="">All Payments</option>
                 <option value="paid">Paid</option>
                 <option value="pending">Pending</option>
                 <option value="failed">Failed</option>
+                <option value="refunded">Refunded</option>
               </select>
 
-              <div className="h-8 w-[1px] bg-teal-light/50 mx-2 hidden md:block" />
+              <select 
+                aria-label="Filter by payment method"
+                className="px-4 py-2.5 bg-teal-light/5 border border-silver-border rounded-xl text-sm font-semibold text-gray-700 min-w-[140px]"
+                value={filters.paymentMethod}
+                onChange={(e) => setFilters(prev => ({ ...prev, paymentMethod: e.target.value, page: 1 }))}
+              >
+                <option value="">All Methods</option>
+                <option value="razorpay">Razorpay</option>
+                <option value="upi_manual">UPI</option>
+                <option value="cod">Cash on Delivery</option>
+                <option value="card">Card</option>
+              </select>
+
+              <div className="h-8 w-[1px] bg-teal-light/50 mx-1 hidden md:block" />
 
               {selectedOrders.length > 0 && (
                 <div className="flex items-center gap-3 animate-in fade-in slide-in-from-right-4 duration-300">
@@ -360,12 +481,21 @@ export default function OrdersPage() {
                         </td>
                         <td className="px-6 py-5">
                           <div className="flex flex-col gap-1">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">{order.paymentMethod}</span>
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500">{order.paymentMethod}</span>
                             <span className={`text-[10px] font-bold uppercase py-0.5 px-2 rounded-full w-fit ${
-                              order.paymentStatus === 'paid' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'
+                              order.paymentStatus === 'paid'
+                                ? 'bg-emerald-50 text-emerald-700'
+                                : order.paymentStatus === 'failed'
+                                ? 'bg-red-50 text-red-700'
+                                : 'bg-amber-50 text-amber-700'
                             }`}>
                               {order.paymentStatus}
                             </span>
+                            {(order as any).razorpayPaymentId && (
+                              <span className="text-[10px] font-mono text-gray-500 truncate max-w-[130px]" title={(order as any).razorpayPaymentId}>
+                                {(order as any).razorpayPaymentId}
+                              </span>
+                            )}
                           </div>
                         </td>
                         <td className="px-6 py-5">

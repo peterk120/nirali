@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { Menu, X, Home, Calendar, Package, LifeBuoy, Archive, LogOut, ChevronRight, ShoppingBag, Users, ShieldCheck, Mail, BarChart3, Plus, Settings, Tag, RotateCcw } from 'lucide-react';
+import { Menu, X, Home, Calendar, Package, LifeBuoy, Archive, LogOut, ChevronRight, ShoppingBag, Users, ShieldCheck, Mail, BarChart3, Plus, Settings, Tag, RotateCcw, CreditCard } from 'lucide-react';
 import { useAuthStore } from '@/lib/stores/authStore';
 
 // ─── Premium Sashti Styles ──────────────────────────────────────────────────
@@ -291,6 +291,7 @@ export default function AdminWrapper({ children }: { children: React.ReactNode }
   const allNavItems = [
     { name: 'Dashboard',   href: '/admin/dashboard',   icon: Home,         roles: ['admin', 'sales'] },
     { name: 'Orders',      href: '/admin/orders',      icon: ShoppingBag,  roles: ['admin', 'sales'] },
+    { name: 'Payments & Razorpay', href: '/admin/payments', icon: CreditCard, roles: ['admin'] },
     { name: 'Returns & Refunds', href: '/admin/returns', icon: RotateCcw,  roles: ['admin', 'sales'] },
     { name: 'Products',    href: '/admin/products',    icon: Package,      roles: ['admin', 'sales'] },
     { name: 'Add Product', href: '/admin/products/new', icon: Plus,         roles: ['admin', 'sales'] },
