@@ -87,6 +87,15 @@ const OrderSchema = new mongoose.Schema({
   razorpayOrderId: { type: String, index: true },
   razorpayPaymentId: { type: String },
   processedWebhookEvents: { type: [String], default: [] },
+  returnDetails: {
+    reason: { type: String },
+    note: { type: String },
+    requestedAt: { type: Date },
+    receivedConfirmedAt: { type: Date },
+    refundedAt: { type: Date },
+    razorpayRefundId: { type: String },
+    refundAmount: { type: Number }
+  },
   history: [{
     status: { type: String, required: true },
     timestamp: { type: Date, default: Date.now },

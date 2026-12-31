@@ -13,6 +13,7 @@ const subscriberRoutes = require('./routes/subscriberRoutes');
 const settingsRoutes = require('./routes/settingsRoutes');
 const couponRoutes = require('./routes/couponRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
+const reviewRoutes = require('./routes/reviewRoutes');
 const { razorpayWebhook } = require('./controllers/paymentController');
 
 const tenantMiddleware = require('./middlewares/tenantMiddleware');
@@ -52,6 +53,7 @@ app.use('/api/subscribers', subscriberRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/coupons', couponRoutes);
 app.use('/api/payments', paymentRoutes);
+app.use('/api/reviews', reviewRoutes);
 
 app.get('/health', (req, res) => {
   res.status(200).json({ status: 'OK', message: 'Server is running' });

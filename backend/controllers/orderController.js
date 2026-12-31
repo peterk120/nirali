@@ -614,6 +614,54 @@ const trackOrderPublic = async (req, res) => {
   }
 };
 
+const requestReturn = async (req, res) => {
+  try {
+    const Order = req.dbModels.Order;
+    const { id } = req.params;
+    const { reason, note } = req.body;
+
+    const order = await Order.findById(id);
+    if (!order) {
+      return res.status(404).json({ success: false, message: 'Order not found' });
+    }
+
+    if (String(order.userId) !== String(req.user.id) && req.user.role !== 'admin') {
+      return res.status(403).json({ success: false, message: 'Not authorized for this order' });
+    }
+
+    if (order.status !== 'delivered') {
+      return res.status(400).json({
+        success: false,
+        message: 'Return requests can only be submitted for delivered orders',
+      });
+    }
+
+    order.status = 'returned';
+    order.returnDetails = {
+      ...(order.returnDetails || {}),
+      reason: reason || 'Customer requested return',
+      note: note || '',
+      requestedAt: new Date(),
+    };
+    order.history.push({
+      status: 'returned',
+      timestamp: new Date(),
+      message: `Return requested: ${reason || 'Customer requested return'}${note ? ` (${note})` : ''}`,
+      updatedBy: 'Customer',
+    });
+
+    await order.save();
+
+    res.status(200).json({
+      success: true,
+      data: order,
+      message: 'Return request submitted. Our team will inspect and process your refund once received.',
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 module.exports = {
   createOrder,
   getMyOrders,
@@ -622,5 +670,6 @@ module.exports = {
   updateOrderStatus,
   verifyPayment,
   bulkUpdateStatus,
-  trackOrderPublic
+  trackOrderPublic,
+  requestReturn
 };

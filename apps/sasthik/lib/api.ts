@@ -604,6 +604,30 @@ export async function verifyPayment(paymentData: {
   });
 }
 
+export async function requestOrderReturn(
+  orderId: string,
+  payload: { reason: string; note?: string }
+): Promise<ApiResponse<Order>> {
+  return fetcher(`/orders/${orderId}/request-return`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function refundOrderPayment(orderId: string): Promise<ApiResponse<{
+  orderId: string;
+  orderNumber: string;
+  paymentStatus: string;
+  status: string;
+  razorpayRefundId?: string;
+  refundAmount: number;
+}>> {
+  return fetcher('/payments/razorpay/refund', {
+    method: 'POST',
+    body: JSON.stringify({ orderId }),
+  });
+}
+
 // Store Settings (Couriers & Payment Gateways)
 export interface CourierPartnerConfig {
   id: string;

@@ -8,6 +8,7 @@ const { ActivityLogSchema } = require('../models/ActivityLog');
 const { SubscriberSchema } = require('../models/Subscriber');
 const { StoreSettingsSchema } = require('../models/StoreSettings');
 const { CouponSchema } = require('../models/Coupon');
+const { ReviewSchema } = require('../models/Review');
 
 const modelCache = new Map();
 
@@ -34,7 +35,8 @@ const getModels = (dbName) => {
     ActivityLog: db.model('ActivityLog', ActivityLogSchema),
     Subscriber: db.model('Subscriber', SubscriberSchema),
     StoreSettings: db.model('StoreSettings', StoreSettingsSchema),
-    Coupon: db.model('Coupon', CouponSchema)
+    Coupon: db.model('Coupon', CouponSchema),
+    Review: db.model('Review', ReviewSchema)
   };
 
   modelCache.set(cacheKey, models);

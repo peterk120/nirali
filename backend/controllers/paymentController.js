@@ -1,7 +1,7 @@
 const crypto = require('crypto');
 const https = require('https');
 
-const callRazorpayCreateOrder = ({ amountPaise, currency, receipt, notes }) => {
+const callRazorpayApi = ({ path, payload }) => {
   const keyId = process.env.RAZORPAY_KEY_ID;
   const keySecret = process.env.RAZORPAY_KEY_SECRET;
 
@@ -9,24 +9,18 @@ const callRazorpayCreateOrder = ({ amountPaise, currency, receipt, notes }) => {
     return Promise.reject(new Error('Razorpay credentials are not configured on the server'));
   }
 
-  const payload = JSON.stringify({
-    amount: amountPaise,
-    currency: currency || 'INR',
-    receipt,
-    notes,
-  });
-
+  const bodyStr = JSON.stringify(payload);
   const auth = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
 
   return new Promise((resolve, reject) => {
     const req = https.request(
       {
         hostname: 'api.razorpay.com',
-        path: '/v1/orders',
+        path,
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Content-Length': Buffer.byteLength(payload),
+          'Content-Length': Buffer.byteLength(bodyStr),
           Authorization: `Basic ${auth}`,
         },
       },
@@ -41,7 +35,7 @@ const callRazorpayCreateOrder = ({ amountPaise, currency, receipt, notes }) => {
             if (res.statusCode >= 200 && res.statusCode < 300) {
               resolve(parsed);
             } else {
-              reject(new Error(parsed?.error?.description || 'Failed to create Razorpay order'));
+              reject(new Error(parsed?.error?.description || 'Razorpay API error'));
             }
           } catch {
             reject(new Error('Invalid response from Razorpay API'));
@@ -54,8 +48,20 @@ const callRazorpayCreateOrder = ({ amountPaise, currency, receipt, notes }) => {
     req.setTimeout(8000, () => {
       req.destroy(new Error('Razorpay API request timed out'));
     });
-    req.write(payload);
+    req.write(bodyStr);
     req.end();
+  });
+};
+
+const callRazorpayCreateOrder = ({ amountPaise, currency, receipt, notes }) => {
+  return callRazorpayApi({
+    path: '/v1/orders',
+    payload: {
+      amount: amountPaise,
+      currency: currency || 'INR',
+      receipt,
+      notes,
+    },
   });
 };
 
@@ -289,5 +295,79 @@ exports.razorpayWebhook = async (req, res) => {
   } catch (error) {
     console.error('Razorpay webhook error:', error.message);
     res.status(500).json({ success: false, message: 'Webhook processing failed' });
+  }
+};
+
+exports.refundRazorpayOrder = async (req, res) => {
+  try {
+    const Order = req.dbModels.Order;
+    const { orderId } = req.body;
+
+    if (!orderId) {
+      return res.status(400).json({ success: false, message: 'orderId is required' });
+    }
+
+    const order = await Order.findById(orderId);
+    if (!order) {
+      return res.status(404).json({ success: false, message: 'Order not found' });
+    }
+
+    if (order.paymentStatus === 'refunded' || order.status === 'refunded') {
+      return res.status(400).json({ success: false, message: 'Order has already been refunded' });
+    }
+
+    let razorpayRefundId = null;
+    const refundAmount = Number(order.total || 0);
+
+    if (order.razorpayPaymentId && order.paymentStatus === 'paid') {
+      const rzpRefund = await callRazorpayApi({
+        path: `/v1/payments/${order.razorpayPaymentId}/refund`,
+        payload: {
+          amount: Math.round(refundAmount * 100),
+          notes: {
+            orderId: String(order._id),
+            orderNumber: order.orderNumber,
+          },
+        },
+      });
+      razorpayRefundId = rzpRefund.id;
+    }
+
+    order.paymentStatus = 'refunded';
+    order.status = 'refunded';
+    order.returnDetails = {
+      ...(order.returnDetails || {}),
+      receivedConfirmedAt: order.returnDetails?.receivedConfirmedAt || new Date(),
+      refundedAt: new Date(),
+      razorpayRefundId: razorpayRefundId || undefined,
+      refundAmount,
+    };
+    order.history.push({
+      status: 'refunded',
+      timestamp: new Date(),
+      message: razorpayRefundId
+        ? `Refunded ₹${refundAmount} to original payment method via Razorpay (${razorpayRefundId})`
+        : `Order marked refunded (₹${refundAmount} manual/COD payout)`,
+      updatedBy: req.user?.email || 'Admin',
+    });
+
+    await order.save();
+
+    res.status(200).json({
+      success: true,
+      data: {
+        orderId: String(order._id),
+        orderNumber: order.orderNumber,
+        paymentStatus: order.paymentStatus,
+        status: order.status,
+        razorpayRefundId,
+        refundAmount,
+      },
+      message: razorpayRefundId
+        ? `Refund ₹${refundAmount} issued to customer's original payment method!`
+        : `Order marked refunded (manual/COD payout).`,
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
   }
 };

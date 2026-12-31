@@ -7,7 +7,8 @@ const {
   verifyPayment,
   createOrder,
   getMyOrders,
-  trackOrderPublic
+  trackOrderPublic,
+  requestReturn
 } = require('../controllers/orderController');
 const { protect, optionalProtect } = require('../middlewares/authMiddleware');
 
@@ -19,6 +20,7 @@ router.get('/track', trackOrderPublic);
 // User & Guest routes
 router.post('/', optionalProtect, createOrder);
 router.get('/my-orders', protect, getMyOrders);
+router.post('/:id/request-return', protect, requestReturn);
 
 // Admin routes
 router.get('/', protect, getAllOrders);

@@ -3,8 +3,8 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import AdminWrapper from '../AdminWrapper';
-import { RotateCcw, Eye, CheckCircle2 } from 'lucide-react';
-import { getAllOrders, updateOrderStatus } from '@/lib/api';
+import { RotateCcw, Eye, CheckCircle2, CreditCard } from 'lucide-react';
+import { getAllOrders, updateOrderStatus, refundOrderPayment } from '@/lib/api';
 import { Order } from '@nirali-sai/types';
 import { formatDate, formatPrice } from '@nirali-sai/utils';
 import toast from 'react-hot-toast';
@@ -37,6 +37,22 @@ export default function AdminReturnsPage() {
       fetchReturns();
     } else {
       toast.error(res.error?.message || 'Update failed');
+    }
+  };
+
+  const handleConfirmAndRefund = async (order: any) => {
+    const orderId = order._id || order.id;
+    const isOnlinePaid = Boolean(order.razorpayPaymentId && order.paymentStatus === 'paid');
+    const res = await refundOrderPayment(orderId);
+    if (res.success) {
+      toast.success(
+        isOnlinePaid
+          ? `Refunded ₹${order.total} to customer's original payment method via Razorpay!`
+          : `Marked ₹${order.total} refunded (COD / manual payout).`
+      );
+      fetchReturns();
+    } else {
+      toast.error(res.error?.message || res.message || 'Refund failed');
     }
   };
 
@@ -110,25 +126,37 @@ export default function AdminReturnsPage() {
                     <span className="text-gray-600">{order.shippingAddress?.phone}</span>
                   </p>
                   <p className="text-xs text-gray-600 mt-1 tabular-nums">
-                    {order.items.length} item(s) · Total: <strong>{formatPrice(order.total)}</strong>
+                    {order.items.length} item(s) · Total: <strong>{formatPrice(order.total)}</strong> · Method:{' '}
+                    <span className="uppercase font-semibold">{order.paymentMethod}</span> ({order.paymentStatus})
                   </p>
+                  {(order as any).returnDetails?.reason && (
+                    <p className="text-xs text-brand-emerald mt-1">
+                      Return Reason: <strong>{(order as any).returnDetails.reason}</strong>
+                      {(order as any).returnDetails.note ? ` — ${(order as any).returnDetails.note}` : ''}
+                    </p>
+                  )}
+                  {(order as any).returnDetails?.razorpayRefundId && (
+                    <p className="text-[11px] font-mono text-emerald-700 mt-1">
+                      Razorpay Refund ID: {(order as any).returnDetails.razorpayRefundId}
+                    </p>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5">
+                  {(filterStatus === 'returned' || filterStatus === 'refund_initiated') && (
+                    <button
+                      onClick={() => handleConfirmAndRefund(order)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand-emerald text-white text-xs font-semibold uppercase tracking-[0.08em] hover:bg-brand-emerald-dark transition-colors"
+                    >
+                      <CreditCard size={14} /> Confirm Received &amp; Refund
+                    </button>
+                  )}
                   {filterStatus === 'returned' && (
                     <button
                       onClick={() => handleTransition(order.id, 'refund_initiated')}
-                      className="px-4 py-2 rounded-full bg-brand-emerald text-white text-xs font-semibold uppercase tracking-[0.08em] hover:bg-brand-emerald-dark transition-colors"
+                      className="px-4 py-2 rounded-full border border-brand-emerald text-brand-emerald text-xs font-semibold uppercase tracking-[0.08em] hover:bg-emerald-light transition-colors"
                     >
-                      Initiate Refund
-                    </button>
-                  )}
-                  {filterStatus === 'refund_initiated' && (
-                    <button
-                      onClick={() => handleTransition(order.id, 'refunded')}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-700 text-white text-xs font-semibold uppercase tracking-[0.08em] hover:bg-emerald-800 transition-colors"
-                    >
-                      <CheckCircle2 size={14} /> Mark Refunded
+                      Mark Inspecting
                     </button>
                   )}
                   <Link
